@@ -22,6 +22,16 @@ class Game:
         ]
         self.billboards = self.billboards + self.enemies
 
+        pygame.mixer.init()
+        pygame.mixer.music.load("sounds/ambient/music.mp3")
+        pygame.mixer.music.set_volume(1)
+        pygame.mixer.music.play(-1)
+
+        self.scream_sound = pygame.mixer.Sound("sounds/scream.mp3")
+        self.scream_sound.set_volume(1)
+
+        self.jumpscare = pygame.transform.scale_by(pygame.image.load('graphics/momo.jpg').convert(),(1.1,1.1))
+
     def load_tmx_map(self):
         tmx_map = load_pygame('maps/demo_map.tmx')
 
@@ -66,6 +76,10 @@ class Game:
             self.draw_map()
             for enemy in self.enemies:
                 enemy.update(dt,self.player.pos)
+                if enemy.pos.distance_to(self.player.pos) < 0.5:
+                    self.display_surface.blit(self.jumpscare,(0,0))
+                    self.scream_sound.play()
+
             pygame.display.update()
 
         pygame.quit()

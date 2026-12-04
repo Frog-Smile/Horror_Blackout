@@ -39,7 +39,7 @@ class AnimatedSprite:
         self.animation_speeds = {
             0: 0.15,  # Idle
             1: 0.12,  # Walk
-            2: 0.08,  # Run
+            2: 0.2,  # Run
             3: 0.10   # Attack
         }
 
@@ -65,4 +65,4 @@ class AnimatedSprite:
                 self.frame_index = 0
 
     def get_image(self):
-        return self.animations[self.current_animation][self.frame_index]
+        return pygame.transform.flip(self.animations[self.current_animation][self.frame_index],self.frame_index%2==0,False)

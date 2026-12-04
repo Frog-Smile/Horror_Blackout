@@ -36,7 +36,7 @@ class Enemy(Billboard):
         self.path_index = 0
 
         # Movement
-        self.speed = 1
+        self.speed = 1.4
         self.attack_distance = 0.3
 
         # Path recalculation
@@ -262,7 +262,7 @@ class Enemy(Billboard):
                 self.set_state("idle")
 
             # Player is visible: pursue directly
-            elif self.has_line_of_sight(target_pos):
+            elif self.has_line_of_sight(target_pos) and distance < 1:
 
                 self.path = []
                 self.path_index = 0

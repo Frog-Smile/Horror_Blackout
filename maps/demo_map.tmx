@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="30" height="30" tilewidth="32" tileheight="32" infinite="0" nextlayerid="8" nextobjectid="192">
+<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="30" height="30" tilewidth="32" tileheight="32" infinite="0" nextlayerid="8" nextobjectid="192">
  <objectgroup id="2" name="walls">
   <object id="1" name="1" x="0" y="0" width="32" height="960"/>
   <object id="3" name="1" x="32" y="0" width="928" height="32"/>
   <object id="46" name="1" x="64" y="64" width="32" height="192"/>
   <object id="47" name="1" x="32" y="320" width="288" height="32"/>
-  <object id="48" name="2" x="96" y="64" width="192" height="32"/>
-  <object id="49" name="2" x="288" y="64" width="320" height="32"/>
+  <object id="48" name="2" x="96" y="64" width="160" height="32"/>
+  <object id="49" name="2" x="288" y="64" width="256" height="32"/>
   <object id="50" name="1" x="320" y="160" width="32" height="192"/>
-  <object id="52" name="2" x="608" y="64" width="192" height="32"/>
+  <object id="52" name="2" x="576" y="64" width="224" height="32"/>
   <object id="56" name="2" x="768" y="96" width="32" height="96"/>
   <object id="59" name="2" x="768" y="192" width="128" height="32"/>
   <object id="62" name="1" x="928" y="32" width="32" height="928"/>

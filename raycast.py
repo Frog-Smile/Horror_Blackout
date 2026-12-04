@@ -1,6 +1,7 @@
 from settings import *
 from billboard import Billboard
 import numpy as np
+import random
 
 class Raycaster:
     def __init__(self, player,map):
@@ -26,22 +27,56 @@ class Raycaster:
 
         self.floor_width = self.floor_texture.get_width()
         self.floor_height = self.floor_texture.get_height()
+        self.ceiling_texture = pygame.image.load("textures/ceiling.png").convert()
+        self.ceiling_texture = pygame.transform.scale(self.ceiling_texture, (256, 256))
+        self.ceiling_width = self.ceiling_texture.get_width()
+        self.ceiling_height = self.ceiling_texture.get_height()
+
+    def add_blood_stain(self, wall_texture):
+        if random.random() > 0.10:
+            return wall_texture
+
+        stained_texture = wall_texture.copy()
+
+        blood = pygame.image.load(
+            "graphics/blood_stain.png"
+        ).convert_alpha()
+
+        # Random stain size
+        scale = random.uniform(0.15, 0.35)
+
+        stain_width = int(wall_texture.get_width() * scale)
+        stain_height = int(stain_width * blood.get_height() / blood.get_width())
+
+        blood = pygame.transform.scale(
+            blood,
+            (stain_width, stain_height)
+        )
+
+        # Random position, keeping the stain inside the wall
+        max_x = wall_texture.get_width() - stain_width
+        max_y = wall_texture.get_height() - stain_height
+
+        x = random.randint(0, max_x)
+        y = random.randint(0, max_y)
+
+        stained_texture.blit(blood, (x, y))
+
+        return stained_texture
 
     def render_floor(self, surface):
         proj_plane = (WINDOW_WIDTH / 2) / tan(FOV / 2)
         horizon = WINDOW_HEIGHT // 2
 
-        # Get texture as a NumPy array
-        texture = pygame.surfarray.array3d(self.floor_texture)
+        floor_texture = pygame.surfarray.array3d(self.floor_texture)
+        ceiling_texture = pygame.surfarray.array3d(self.ceiling_texture)
 
-        # Calculate camera direction and plane
         dir_x = cos(self.player.angle)
         dir_y = sin(self.player.angle)
 
         plane_x = -dir_y * tan(FOV / 2)
         plane_y = dir_x * tan(FOV / 2)
 
-        # Pixel positions across the screen
         screen_x = np.arange(WINDOW_WIDTH)
 
         camera_x = 2 * screen_x / WINDOW_WIDTH - 1
@@ -49,11 +84,13 @@ class Raycaster:
         ray_dir_x = dir_x + plane_x * camera_x
         ray_dir_y = dir_y + plane_y * camera_x
 
+        # -----------------------------
+        # FLOOR CASTING
+        # -----------------------------
+
         for y in range(horizon + 1, WINDOW_HEIGHT):
 
-            row_distance = (
-                0.5 * proj_plane / (y - horizon)
-            )
+            row_distance = 0.5 * proj_plane / (y - horizon)
 
             world_x = self.player.pos.x + ray_dir_x * row_distance
             world_y = self.player.pos.y + ray_dir_y * row_distance
@@ -61,7 +98,40 @@ class Raycaster:
             tex_x = (world_x % 1 * self.floor_width).astype(int)
             tex_y = (world_y % 1 * self.floor_height).astype(int)
 
-            pixels = texture[tex_x, tex_y]
+            pixels = floor_texture[tex_x, tex_y]
+
+            # Distance-based darkness
+            brightness = 255 / (1 + row_distance * 0.8)
+            brightness = max(15, min(255, int(brightness)))
+
+            pixels = (pixels.astype(float) * brightness / 255).astype(np.uint8)
+
+            pygame.surfarray.blit_array(
+                surface.subsurface((0, y, WINDOW_WIDTH, 1)),
+                pixels.reshape(WINDOW_WIDTH, 1, 3)
+            )
+
+        # -----------------------------
+        # CEILING CASTING
+        # -----------------------------
+
+        for y in range(horizon - 1, -1, -1):
+
+            row_distance = 0.5 * proj_plane / (horizon - y)
+
+            world_x = self.player.pos.x + ray_dir_x * row_distance
+            world_y = self.player.pos.y + ray_dir_y * row_distance
+
+            tex_x = (world_x % 1 * self.ceiling_width).astype(int)
+            tex_y = (world_y % 1 * self.ceiling_height).astype(int)
+
+            pixels = ceiling_texture[tex_x, tex_y]
+
+            # Ceiling fades into darkness more quickly
+            brightness = 255 / (1 + row_distance * 1.2)
+            brightness = max(5, min(255, int(brightness)))
+
+            pixels = (pixels.astype(float) * brightness / 255).astype(np.uint8)
 
             pygame.surfarray.blit_array(
                 surface.subsurface((0, y, WINDOW_WIDTH, 1)),
@@ -169,7 +239,6 @@ class Raycaster:
                 end_pos * TILE_SIZE,
                 1
             )
-
     
     def draw_billboard(self, surface, billboard, depth_buffer):
         proj_plane = (WINDOW_WIDTH / 2) / tan(FOV / 2)
@@ -239,51 +308,50 @@ class Raycaster:
 
                 surface.blit(column, (x, rect.top))
 
-    
-    def render_3d(self, surface,billboards=[]):
+    def apply_flashlight(self, surface):
+        pass
+
+    def render_3d(self, surface, billboards=[]):
         results = self.raycast_fov()
         depth_buffer = [result[0] for result in results]
 
         proj_plane = (WINDOW_WIDTH / 2) / tan(FOV / 2)
 
-        surface.fill((75,75,55))
+        surface.fill((75, 75, 55))
         pygame.draw.rect(
             surface,
             (35, 35, 35),
             (0, WINDOW_HEIGHT // 2, WINDOW_WIDTH, WINDOW_HEIGHT // 2)
         )
+
         self.render_floor(surface)
 
         ray_width = WINDOW_WIDTH / NUM_RAYS
 
-        for i, (distance, wall_pos, side, ray_angle, texture_x,wall_id) in enumerate(results):
+        for i, (distance, wall_pos, side, ray_angle, texture_x, wall_id) in enumerate(results):
 
             distance = max(distance, 0.001)
 
             wall_height = proj_plane / distance
             wall_top = (WINDOW_HEIGHT - wall_height) / 2
 
-
             texture = self.wall_textures[wall_id]
             texture_column = texture.subsurface(
                 (texture_x, 0, 1, self.texture_height)
             )
 
-            # Stretch it to the projected wall height
             wall_strip = pygame.transform.scale(
                 texture_column,
                 (max(1, round(ray_width) + 1), max(1, round(wall_height)))
             )
 
-            # Distance-based darkness
-            brightness = 255 / (1 + distance * 0.4)
+            brightness = 255 / (1 + distance * 0.6)
 
             if side == 1:
                 brightness *= 0.7
 
             brightness = max(0, min(255, int(brightness)))
 
-            # Darken the texture itself
             wall_strip.fill(
                 (brightness, brightness, brightness),
                 special_flags=pygame.BLEND_RGB_MULT
@@ -296,3 +364,5 @@ class Raycaster:
 
         for billboard in billboards:
             self.draw_billboard(surface, billboard, depth_buffer)
+
+        self.apply_flashlight(surface)
