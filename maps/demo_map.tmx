@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="30" height="30" tilewidth="32" tileheight="32" infinite="0" nextlayerid="9" nextobjectid="208">
+<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="30" height="30" tilewidth="32" tileheight="32" infinite="0" nextlayerid="9" nextobjectid="208">
  <objectgroup id="2" name="walls">
   <object id="1" name="1" x="0" y="0" width="32" height="960"/>
   <object id="3" name="1" x="32" y="0" width="928" height="32"/>
@@ -81,7 +81,7 @@
   <object id="140" name="1" x="128" y="384" width="224" height="32"/>
   <object id="197" name="1" x="640" y="128" width="32" height="128"/>
  </objectgroup>
- <objectgroup id="3" name="decorations">
+ <objectgroup id="3" name="decorations" visible="0">
   <object id="7" name="chandelier" x="256" y="48">
    <point/>
   </object>
@@ -204,7 +204,7 @@
   </object>
  </objectgroup>
  <objectgroup id="8" name="interact">
-  <object id="195" name="door" x="312" y="96" width="8" height="32">
+  <object id="195" name="door" x="320" y="96" width="32" height="32">
    <properties>
     <property name="target" value="4"/>
    </properties>
@@ -214,7 +214,7 @@
     <property name="target" value="3"/>
    </properties>
   </object>
-  <object id="199" name="door" x="664" y="96" width="8" height="32">
+  <object id="199" name="door" x="640" y="96" width="32" height="32">
    <properties>
     <property name="target" value="1"/>
    </properties>
@@ -225,8 +225,8 @@
    </properties>
   </object>
  </objectgroup>
- <objectgroup id="4" name="paths"/>
- <objectgroup id="5" name="items">
+ <objectgroup id="4" name="paths" visible="0"/>
+ <objectgroup id="5" name="items" visible="0">
   <object id="201" name="key" x="864" y="88">
    <properties>
     <property name="target" value="1"/>
@@ -252,7 +252,7 @@
    <point/>
   </object>
  </objectgroup>
- <objectgroup id="7" name="spawners">
+ <objectgroup id="7" name="spawners" visible="0">
   <object id="190" name="player" x="48" y="56">
    <point/>
   </object>

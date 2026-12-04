@@ -12,7 +12,7 @@ class Raycaster:
             3: pygame.image.load("textures/white_brick.png").convert(),
             4: pygame.image.load("textures/square_brick.png").convert(),
             5: pygame.image.load("textures/red_brick.png").convert(),
-            6: pygame.image.load("textures/door.png").convert(),
+            6: pygame.image.load("graphics/doors_windows/door.png").convert(),
         }
         self.texture_width = self.wall_textures[1].get_width()
         self.texture_height = self.wall_textures[1].get_height()

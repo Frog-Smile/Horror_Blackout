@@ -11,14 +11,14 @@ class Game:
         pygame.init()
         self.display_surface = pygame.display.set_mode((WINDOW_WIDTH,WINDOW_HEIGHT))
         pygame.display.set_caption('Raycast')
-        self.map,self.billboards = self.load_tmx_map()
+        self.map, self.billboards, self.doors = self.load_tmx_map()
         self.running = True
         self.clock = pygame.time.Clock()
         self.player = Player(self.map)
         pygame.mouse.set_visible(False)
         pygame.event.set_grab(True)
         self.enemies = [
-            Enemy(5.5, 5.5, self.map)
+            Enemy(28.5, 2.5, self.map)
         ]
         self.billboards = self.billboards + self.enemies
 
@@ -39,27 +39,32 @@ class Game:
 
         self.interaction_range = 1.5
         self.nearby_key = None
+        self.nearby_door = None
         self.inventory = []
 
         self.key_states = {billboard.target: "missing" for billboard in self.billboards if getattr(billboard, "is_key", False)}
 
     def load_tmx_map(self):
         tmx_map = load_pygame('maps/demo_map.tmx')
-
-        world_map = [
-            [0 for _ in range(tmx_map.width)]
-            for _ in range(tmx_map.height)
-        ]
+        world_map = [[0 for _ in range(tmx_map.width)]for _ in range(tmx_map.height)]
         billboards = []
+        doors = []
 
         for obj in tmx_map.get_layer_by_name('walls'):
-            print(obj.name)
-            for i in range(int(obj.width//32)):
-                for j in range(int(obj.height//32)):
-                    world_map[int(obj.y//32)+j][int(obj.x//32)+i] = int(obj.name)
+            for i in range(int(obj.width // 32)):
+                for j in range(int(obj.height // 32)):
+                    world_map[int(obj.y // 32) + j][int(obj.x // 32) + i] = int(obj.name)
 
         for obj in tmx_map.get_layer_by_name('decorations'):
-            billboards.append(Billboard(obj.x/32,obj.y/32,f'graphics/decorations/{obj.name}.png',1,relative_heights[obj.name]))
+            billboards.append(
+                Billboard(
+                    obj.x / 32,
+                    obj.y / 32,
+                    f'graphics/decorations/{obj.name}.png',
+                    1,
+                    relative_heights[obj.name]
+                )
+            )
 
         for obj in tmx_map.get_layer_by_name('items'):
             billboard = Billboard(
@@ -76,8 +81,22 @@ class Game:
 
             billboards.append(billboard)
 
-        return world_map,billboards
+        for obj in tmx_map.get_layer_by_name('interact'):
+            x = int(obj.x // 32)
+            y = int(obj.y // 32)
 
+            target = int(obj.properties["target"])
+
+            world_map[y][x] = 6
+
+            doors.append({
+                "x": x,
+                "y": y,
+                "target": target,
+                "opened": False
+            })
+
+        return world_map, billboards, doors
     
     
     def draw_key_icon(self, x, y, state):
@@ -126,31 +145,76 @@ class Game:
 
     def update_interactions(self, dt):
         self.nearby_key = None
-        closest_distance = self.interaction_range
+        self.nearby_door = None
 
+        closest_key_distance = self.interaction_range
+        closest_door_distance = self.interaction_range
+
+        # Find nearby keys
         for billboard in self.billboards:
             if not getattr(billboard, "is_key", False):
                 continue
 
-            distance = billboard.pos.distance_to(self.player.pos)
-
             billboard.highlighted = False
 
-            if distance < closest_distance:
-                closest_distance = distance
+            distance = billboard.pos.distance_to(self.player.pos)
+
+            if distance < closest_key_distance:
+                closest_key_distance = distance
                 self.nearby_key = billboard
 
         if self.nearby_key:
             self.nearby_key.highlighted = True
 
-        self.hand_grab_timer = max(0, self.hand_grab_timer - dt)
+        # Find nearby doors
+        for door in self.doors:
+            if door["opened"]:
+                continue
 
-    def grab(self):
+            door_pos = vector(
+                door["x"] + 0.5,
+                door["y"] + 0.5
+            )
+
+            distance = door_pos.distance_to(self.player.pos)
+
+            if distance < closest_door_distance:
+                closest_door_distance = distance
+                self.nearby_door = door
+
+        self.hand_grab_timer = max(
+            0,
+            self.hand_grab_timer - dt
+        )
+
+    def interact(self):
         self.hand_grab_timer = self.grab_duration
 
+        # Prioritise doors if both are nearby
+        if self.nearby_door:
+            door = self.nearby_door
+            target = door["target"]
+
+            if self.key_states.get(target) == "collected":
+                self.key_states[target] = "used"
+
+                if target in self.inventory:
+                    self.inventory.remove(target)
+
+                door["opened"] = True
+                self.map[door["y"]][door["x"]] = 0
+
+                self.nearby_door = None
+
+            return
+
+        # Otherwise collect a nearby key
         if self.nearby_key:
-            self.inventory.append("key")
-            self.key_states[self.nearby_key.target] = 'collected'
+            target = self.nearby_key.target
+
+            self.key_states[target] = "collected"
+            self.inventory.append(target)
+
             self.billboards.remove(self.nearby_key)
             self.nearby_key = None
 
@@ -163,7 +227,7 @@ class Game:
                     self.running = False
                 if event.type == pygame.KEYDOWN:
                     if event.key == pygame.K_SPACE:
-                        self.grab()
+                        self.interact()
 
             self.display_surface.fill((0,0,0))
             self.player.update(dt)
@@ -182,7 +246,7 @@ class Game:
 
             for enemy in self.enemies:
                 enemy.update(dt,self.player.pos)
-                if enemy.pos.distance_to(self.player.pos) < 1:
+                if enemy.pos.distance_to(self.player.pos) < 0.5:
                     self.display_surface.blit(self.jumpscare,(0,0))
                     self.scream_sound.play()
 
