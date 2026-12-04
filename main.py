@@ -1,0 +1,42 @@
+import pygame
+from settings import *
+from player import Player
+from billboard import Billboard
+
+class Game:
+    def __init__(self):
+        pygame.init()
+        self.display_surface = pygame.display.set_mode((WINDOW_WIDTH,WINDOW_HEIGHT))
+        pygame.display.set_caption('Raycast')
+        self.running = True
+        self.clock = pygame.time.Clock()
+        self.player = Player()
+        pygame.mouse.set_visible(False)
+        pygame.event.set_grab(True)
+        self.billboards = [Billboard(3.5, 1.5,"graphics/decorations/hanging_chandelier.png",height=1.5)]
+
+    def draw_map(self):
+        for i,row in enumerate(WORLD_MAP):
+            for j,col in enumerate(row):
+                if col == 1:
+                    pygame.draw.rect(self.display_surface,(255,255,255),(j*TILE_SIZE,i*TILE_SIZE,TILE_SIZE,TILE_SIZE),3)
+
+        pygame.draw.circle(self.display_surface,(255,0,0),self.player.pos*TILE_SIZE,self.player.radius*TILE_SIZE)
+        pygame.draw.line(self.display_surface,(255,255,0),self.player.pos*TILE_SIZE,self.player.pos*TILE_SIZE+300*vector(cos(self.player.angle),sin(self.player.angle)))
+        self.player.raycaster.render_3d(self.display_surface,self.billboards)
+
+    def run(self):
+        while self.running:
+            dt = self.clock.tick(60) / 1000
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT or (event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE):
+                    self.running = False
+
+            self.display_surface.fill((0,0,0))
+            self.player.update(dt)
+            self.draw_map()
+            pygame.display.update()
+
+        pygame.quit()
+
+Game().run()
