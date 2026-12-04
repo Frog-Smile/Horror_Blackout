@@ -17,6 +17,38 @@ class Raycaster:
         self.texture_height = self.wall_textures[1].get_height()
         self.map = map
 
+        self.wall_variants = {}
+        blood = pygame.image.load(
+            "graphics/bloodstain.png"
+        ).convert_alpha()
+
+        for y, row in enumerate(self.map):
+            for x, wall_id in enumerate(row):
+                if wall_id == 0:
+                    continue
+
+                texture = self.wall_textures[wall_id].copy()
+
+                # 10% chance for this individual wall
+                if random.random() < 0.10:
+                    scale = random.uniform(0.15, 0.35)
+
+                    stain_width = int(texture.get_width() * scale)
+                    stain_height = int(
+                        stain_width * blood.get_height() / blood.get_width()
+                    )
+
+                    stain = pygame.transform.scale(
+                        blood, (stain_width, stain_height)
+                    )
+
+                    stain_x = random.randint(0, texture.get_width() - stain_width)
+                    stain_y = random.randint(0, texture.get_height() - stain_height)
+
+                    texture.blit(stain, (stain_x, stain_y))
+
+                self.wall_variants[(x, y)] = texture
+
         self.floor_texture = pygame.image.load(
             "textures/floor_brown.png"
         ).convert()
@@ -335,7 +367,9 @@ class Raycaster:
             wall_height = proj_plane / distance
             wall_top = (WINDOW_HEIGHT - wall_height) / 2
 
-            texture = self.wall_textures[wall_id]
+            # texture = self.wall_textures[wall_id]
+
+            texture = self.wall_variants[wall_pos]
             texture_column = texture.subsurface(
                 (texture_x, 0, 1, self.texture_height)
             )
