@@ -183,8 +183,8 @@ class Raycaster:
             return
         
         screen_x = WINDOW_WIDTH / 2 + lateral * proj_plane / depth
-        sprite_height = int(billboard.height * proj_plane / depth) /3
-        sprite_width = int(billboard.width * proj_plane / depth) /3
+        sprite_height = int(billboard.height * proj_plane / depth) /3 *billboard.size
+        sprite_width = int(billboard.width * proj_plane / depth) /3 *billboard.size
 
         if sprite_height <= 0 or sprite_width <= 0:
             return

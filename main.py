@@ -4,6 +4,7 @@ from player import Player
 from billboard import Billboard
 from pytmx import load_pygame
 import numpy as np
+from enemy import Enemy
 
 class Game:
     def __init__(self):
@@ -16,6 +17,10 @@ class Game:
         self.player = Player(self.map)
         pygame.mouse.set_visible(False)
         pygame.event.set_grab(True)
+        self.enemies = [
+            Enemy(1.5, 5.5)
+        ]
+        self.billboards = self.billboards + self.enemies
 
     def load_tmx_map(self):
         tmx_map = load_pygame('maps/demo_map.tmx')
@@ -33,7 +38,7 @@ class Game:
                     world_map[int(obj.y//32)+j][int(obj.x//32)+i] = int(obj.name)
 
         for obj in tmx_map.get_layer_by_name('decorations'):
-            billboards.append(Billboard(obj.x/32,obj.y/32,f'graphics/decorations/{obj.name}.png'))
+            billboards.append(Billboard(obj.x/32,obj.y/32,f'graphics/decorations/{obj.name}.png',1,relative_heights[obj.name]))
 
         print(world_map)
 
@@ -59,6 +64,8 @@ class Game:
             self.display_surface.fill((0,0,0))
             self.player.update(dt)
             self.draw_map()
+            for enemy in self.enemies:
+                enemy.update(dt)
             pygame.display.update()
 
         pygame.quit()
