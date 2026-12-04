@@ -1,9 +1,8 @@
-#this is changed
-
 import pygame
 from settings import *
 from player import Player
 from billboard import Billboard
+from pytmx import load_pygame
 
 class Game:
     def __init__(self):
@@ -16,6 +15,9 @@ class Game:
         pygame.mouse.set_visible(False)
         pygame.event.set_grab(True)
         self.billboards = [Billboard(3.5, 1.5,"graphics/decorations/hanging_chandelier.png",height=1.5)]
+
+    def load_tmx_map(self):
+        map = load_pygame('maps/demo_map.tmx')
 
     def draw_map(self):
         for i,row in enumerate(WORLD_MAP):
