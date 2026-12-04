@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="30" height="30" tilewidth="32" tileheight="32" infinite="0" nextlayerid="6" nextobjectid="128">
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="30" height="30" tilewidth="32" tileheight="32" infinite="0" nextlayerid="6" nextobjectid="160">
  <objectgroup id="2" name="walls">
   <object id="1" name="1" x="0" y="0" width="32" height="960"/>
   <object id="3" name="1" x="32" y="0" width="928" height="32"/>
@@ -11,8 +11,8 @@
   <object id="52" name="1" x="608" y="64" width="192" height="32"/>
   <object id="56" name="1" x="768" y="96" width="32" height="96"/>
   <object id="59" name="1" x="768" y="192" width="128" height="32"/>
-  <object id="62" x="928" y="32" width="32" height="928"/>
-  <object id="65" x="32" y="928" width="896" height="32"/>
+  <object id="62" name="1" x="928" y="32" width="32" height="928"/>
+  <object id="65" name="1" x="32" y="928" width="896" height="32"/>
   <object id="68" name="1" x="864" y="224" width="32" height="128"/>
   <object id="70" name="1" x="864" y="384" width="32" height="128"/>
   <object id="71" name="1" x="864" y="544" width="32" height="128"/>
@@ -69,6 +69,16 @@
   <object id="125" name="1" x="448" y="832" width="32" height="64"/>
   <object id="126" name="1" x="480" y="832" width="32" height="32"/>
   <object id="127" name="1" x="512" y="896" width="32" height="32"/>
+  <object id="129" name="1" x="352" y="256" width="512" height="64"/>
+  <object id="132" name="1" x="544" y="192" width="32" height="64"/>
+  <object id="133" name="1" x="448" y="160" width="32" height="96"/>
+  <object id="134" name="1" x="608" y="352" width="32" height="64"/>
+  <object id="135" name="1" x="704" y="320" width="32" height="64"/>
+  <object id="136" name="1" x="800" y="352" width="32" height="64"/>
+  <object id="137" name="1" x="640" y="384" width="32" height="32"/>
+  <object id="138" name="1" x="736" y="320" width="32" height="32"/>
+  <object id="139" name="1" x="384" y="352" width="224" height="32"/>
+  <object id="140" name="1" x="128" y="384" width="224" height="32"/>
  </objectgroup>
  <objectgroup id="3" name="decorations">
   <object id="7" name="chandelier" x="256" y="48">
@@ -80,7 +90,7 @@
   <object id="16" name="chandelier" x="840" y="48">
    <point/>
   </object>
-  <object id="17" x="840" y="48">
+  <object id="17" name="chandelier" x="840" y="48">
    <point/>
   </object>
   <object id="28" name="chandelier" x="160" y="160">
@@ -93,6 +103,24 @@
    <point/>
   </object>
   <object id="32" name="chandelier" x="256" y="256">
+   <point/>
+  </object>
+  <object id="141" name="chandelier" x="416" y="128">
+   <point/>
+  </object>
+  <object id="142" name="chandelier" x="512" y="128">
+   <point/>
+  </object>
+  <object id="143" name="chandelier" x="640" y="128">
+   <point/>
+  </object>
+  <object id="144" name="chandelier" x="696" y="224">
+   <point/>
+  </object>
+  <object id="158" name="chandelier" x="384" y="224">
+   <point/>
+  </object>
+  <object id="159" name="chandelier" x="800" y="512">
    <point/>
   </object>
  </objectgroup>
