@@ -3,18 +3,18 @@ from raycast import Raycaster
 
 
 class Player:
-    def __init__(self):
+    def __init__(self,map):
         self.pos = vector(1.5,1.5)
         self.angle = 0
         self.speed = 1.6
         self.mouse_sensitivity = 0.004
-        self.world_map_rects = self.generate_map_rects()
+        self.world_map_rects = self.generate_map_rects(map)
         self.radius = 0.15
-        self.raycaster = Raycaster(self)
+        self.raycaster = Raycaster(self,map)
 
-    def generate_map_rects(self):
+    def generate_map_rects(self,map):
         rects = []
-        for i,row in enumerate(WORLD_MAP):
+        for i,row in enumerate(map):
             for j,col in enumerate(row):
                 if col != 0:
                     rects.append(pygame.FRect(j,i,1,1))

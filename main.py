@@ -9,13 +9,13 @@ class Game:
         pygame.init()
         self.display_surface = pygame.display.set_mode((WINDOW_WIDTH,WINDOW_HEIGHT))
         pygame.display.set_caption('Raycast')
+        self.map = self.load_tmx_map()
         self.running = True
         self.clock = pygame.time.Clock()
-        self.player = Player()
+        self.player = Player(self.map)
         pygame.mouse.set_visible(False)
         pygame.event.set_grab(True)
         self.billboards = [Billboard(3.5, 1.5,"graphics/decorations/hanging_chandelier.png",height=1.5)]
-        self.map = self.load_tmx_map()
 
     def load_tmx_map(self):
         tmx_map = load_pygame('maps/demo_map.tmx')
@@ -26,7 +26,8 @@ class Game:
         ]
 
         for obj in tmx_map.get_layer_by_name('walls'):
-            world_map[int(obj.y//32)-1][int(obj.x//32)-1] = obj.name
+            print(obj.name)
+            world_map[int(obj.y//32)-1][int(obj.x//32)-1] = int(obj.name)
 
         print(world_map)
 

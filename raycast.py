@@ -2,7 +2,7 @@ from settings import *
 from billboard import Billboard
 
 class Raycaster:
-    def __init__(self, player):
+    def __init__(self, player,map):
         self.player = player
         self.wall_textures = {
             1: pygame.image.load("textures/brick.png").convert(),
@@ -13,6 +13,7 @@ class Raycaster:
         }
         self.texture_width = self.wall_textures[1].get_width()
         self.texture_height = self.wall_textures[1].get_height()
+        self.map = map
 
     def cast_ray(self, ray_angle):
         ray_dir = vector(cos(ray_angle), sin(ray_angle))
@@ -46,11 +47,11 @@ class Raycaster:
                 map_y += step_y
                 side = 1
 
-            if not (0 <= map_x < len(WORLD_MAP[0]) and
-                    0 <= map_y < len(WORLD_MAP)):
+            if not (0 <= map_x < len(self.map[0]) and
+                    0 <= map_y < len(self.map)):
                 return None
 
-            wall_id = WORLD_MAP[map_y][map_x]
+            wall_id = self.map[map_y][map_x]
 
             if wall_id != 0:
                 break
