@@ -204,26 +204,51 @@
   </object>
  </objectgroup>
  <objectgroup id="8" name="interact">
-  <object id="195" name="door_final" x="312" y="96" width="8" height="64"/>
-  <object id="196" name="door" x="256.144" y="897.275" width="8" height="64" rotation="269.526"/>
-  <object id="199" name="door" x="664" y="96" width="8" height="64"/>
-  <object id="207" name="door" x="608" y="848" width="8" height="64" rotation="269.526"/>
+  <object id="195" name="door" x="312" y="96" width="8" height="64">
+   <properties>
+    <property name="target" value="4"/>
+   </properties>
+  </object>
+  <object id="196" name="door" x="256.144" y="897.275" width="8" height="64" rotation="269.526">
+   <properties>
+    <property name="target" value="3"/>
+   </properties>
+  </object>
+  <object id="199" name="door" x="664" y="96" width="8" height="64">
+   <properties>
+    <property name="target" value="1"/>
+   </properties>
+  </object>
+  <object id="207" name="door" x="608" y="848" width="8" height="64" rotation="269.526">
+   <properties>
+    <property name="target" value="2"/>
+   </properties>
+  </object>
  </objectgroup>
  <objectgroup id="4" name="paths"/>
  <objectgroup id="5" name="items">
   <object id="201" name="key" x="864" y="88">
+   <properties>
+    <property name="target" value="1"/>
+   </properties>
    <point/>
   </object>
   <object id="202" name="key" x="816" y="912">
+   <properties>
+    <property name="target" value="3"/>
+   </properties>
    <point/>
   </object>
   <object id="203" name="key" x="352" y="920">
    <properties>
-    <property name="target" value=""/>
+    <property name="target" value="4"/>
    </properties>
    <point/>
   </object>
   <object id="204" name="key" x="624" y="152">
+   <properties>
+    <property name="target" value="2"/>
+   </properties>
    <point/>
   </object>
  </objectgroup>
