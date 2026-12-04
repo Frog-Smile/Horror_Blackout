@@ -18,7 +18,7 @@ class Game:
         pygame.mouse.set_visible(False)
         pygame.event.set_grab(True)
         self.enemies = [
-            Enemy(28.5, 8.5, self.map)
+            Enemy(28.5, 15.5, self.map)
         ]
         self.billboards = self.billboards + self.enemies
 
@@ -308,8 +308,13 @@ class Game:
             self.draw_key_bar()
             self.draw_message()
 
+
             for enemy in self.enemies:
-                enemy.update(dt,self.player.pos)
+                if self.player.raycaster.can_see(enemy.pos):
+                    enemy.speed = 0.7
+                else:
+                    enemy.speed = 2
+                enemy.update(dt, self.player.pos)
                 if enemy.pos.distance_to(self.player.pos) < 0.5:
                     self.display_surface.blit(self.jumpscare,(0,0))
                     self.scream_sound.play()

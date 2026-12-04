@@ -366,6 +366,26 @@ class Raycaster:
 
                 surface.blit(column, (x, rect.top))
 
+    def can_see(self, target_pos):
+        to_target = target_pos - self.player.pos
+        distance = to_target.length()
+
+        target_angle = atan2(to_target.y, to_target.x)
+
+        angle_difference = (
+            target_angle - self.player.angle + pi
+        ) % (2 * pi) - pi
+
+        # Outside the player's FOV
+        if abs(angle_difference) > FOV / 2:
+            return False
+
+        # Cast a ray towards the enemy
+        result = self.cast_ray(target_angle)
+
+        # No wall hit, or enemy is closer than the wall
+        return result is None or distance < result[0]
+    
     def render_3d(self, surface, billboards=[]):
         results = self.raycast_fov()
         depth_buffer = [result[0] for result in results]
