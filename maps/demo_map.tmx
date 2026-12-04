@@ -132,13 +132,13 @@
   <object id="163" name="skull" x="272" y="312">
    <point/>
   </object>
-  <object id="164" name="skull" x="48" y="192">
+  <object id="164" name="skull" x="40" y="192">
    <point/>
   </object>
-  <object id="165" name="skull" x="296" y="48">
+  <object id="165" name="skull" x="296" y="40">
    <point/>
   </object>
-  <object id="166" name="skull" x="640" y="48">
+  <object id="166" name="skull" x="640" y="40">
    <point/>
   </object>
   <object id="167" name="skull" x="872" y="96">
