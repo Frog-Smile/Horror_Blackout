@@ -32,7 +32,14 @@ class Game:
         self.heartbeat = pygame.mixer.Sound("sounds/heartbeat.mp3")
         self.heartbeat.set_volume(5)
         self.jumpscare = pygame.transform.scale_by(pygame.image.load('graphics/momo.jpg').convert(),(1.1,1.1))
-        self.hand = pygame.transform.scale_by(pygame.image.load('graphics/hand.png').convert_alpha(),(0.7,0.7))
+        self.hand = pygame.transform.scale_by(pygame.image.load('graphics/hand.png').convert_alpha(),(0.6,0.6))
+
+        self.hand_grab_timer = 0
+        self.grab_duration = 0.2
+
+        self.interaction_range = 1.5
+        self.nearby_key = None
+        self.inventory = []
 
     def load_tmx_map(self):
         tmx_map = load_pygame('maps/demo_map.tmx')
@@ -53,9 +60,19 @@ class Game:
             billboards.append(Billboard(obj.x/32,obj.y/32,f'graphics/decorations/{obj.name}.png',1,relative_heights[obj.name]))
 
         for obj in tmx_map.get_layer_by_name('items'):
-            billboards.append(Billboard(obj.x/32,obj.y/32,f'graphics/interactive/{obj.name}.png',1,relative_heights[obj.name]))
+            item = Billboard(
+                obj.x / 32,
+                obj.y / 32,
+                f'graphics/interactive/{obj.name}.png',
+                1,
+                relative_heights[obj.name]
+            )
 
-        print(world_map)
+            item.item_name = obj.name.lower()
+            item.is_key = item.item_name == "key"
+            item.highlighted = False
+
+            billboards.append(item)
 
         return world_map,billboards
     
@@ -69,25 +86,66 @@ class Game:
         pygame.draw.line(self.display_surface,(255,255,0),self.player.pos*TILE_SIZE,self.player.pos*TILE_SIZE+300*vector(cos(self.player.angle),sin(self.player.angle)))
         self.player.raycaster.render_3d(self.display_surface,self.billboards)
 
+    def update_interactions(self, dt):
+        self.nearby_key = None
+        closest_distance = self.interaction_range
+
+        for billboard in self.billboards:
+            if not getattr(billboard, "is_key", False):
+                continue
+
+            distance = billboard.pos.distance_to(self.player.pos)
+
+            billboard.highlighted = False
+
+            if distance < closest_distance:
+                closest_distance = distance
+                self.nearby_key = billboard
+
+        if self.nearby_key:
+            self.nearby_key.highlighted = True
+
+        self.hand_grab_timer = max(0, self.hand_grab_timer - dt)
+
+
+    def grab(self):
+        self.hand_grab_timer = self.grab_duration
+
+        if self.nearby_key:
+            self.inventory.append("key")
+            self.billboards.remove(self.nearby_key)
+            self.nearby_key = None
+
     def run(self):
         while self.running:
             dt = self.clock.tick(60) / 1000
+            self.update_interactions(dt)
             for event in pygame.event.get():
                 if event.type == pygame.QUIT or (event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE):
                     self.running = False
+                if event.type == pygame.KEYDOWN:
+                    if event.key == pygame.K_SPACE:
+                        self.grab()
 
             self.display_surface.fill((0,0,0))
             self.player.update(dt)
             self.draw_map()
-            self.display_surface.blit(self.hand,(200,200))
+            progress = 0
+            if self.hand_grab_timer > 0:
+                progress = 1 - self.hand_grab_timer / self.grab_duration
+            hand_y = WINDOW_HEIGHT - self.hand.get_height() + int(100 * (1 - progress) ** 2)
+            hand_x = WINDOW_WIDTH - self.hand.get_width() + int(100 * (1 - progress) ** 2)
+
+            self.display_surface.blit(
+                self.hand,
+                (hand_x, hand_y)
+            )
 
             for enemy in self.enemies:
                 enemy.update(dt,self.player.pos)
                 if enemy.pos.distance_to(self.player.pos) < 1:
                     self.display_surface.blit(self.jumpscare,(0,0))
                     self.scream_sound.play()
-                if enemy.pos.distance_to(self.player.pos) < 3:
-                    self.heartbeat.play()
 
 
             pygame.display.update()

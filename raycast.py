@@ -300,6 +300,22 @@ class Raycaster:
             billboard.image,
             (sprite_width, sprite_height)
         )
+        if getattr(billboard, "highlighted", False):
+            mask = pygame.mask.from_surface(sprite)
+            points = mask.outline()
+
+            if len(points) > 1:
+                outline = pygame.Surface(sprite.get_size(), pygame.SRCALPHA)
+
+                pygame.draw.lines(
+                    outline,
+                    (255, 255, 255, 255),
+                    True,
+                    points,
+                    2
+                )
+
+                sprite.blit(outline, (0, 0))
 
         if getattr(billboard, "grounded", False):
             # Enemy: anchor its feet to the projected floor
@@ -339,9 +355,6 @@ class Raycaster:
                 )
 
                 surface.blit(column, (x, rect.top))
-
-    def apply_flashlight(self, surface):
-        pass
 
     def render_3d(self, surface, billboards=[]):
         results = self.raycast_fov()
@@ -398,5 +411,3 @@ class Raycaster:
 
         for billboard in billboards:
             self.draw_billboard(surface, billboard, depth_buffer)
-
-        self.apply_flashlight(surface)
