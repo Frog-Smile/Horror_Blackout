@@ -32,7 +32,7 @@ class Game:
         self.heartbeat = pygame.mixer.Sound("sounds/heartbeat.mp3")
         self.heartbeat.set_volume(5)
         self.jumpscare = pygame.transform.scale_by(pygame.image.load('graphics/momo.jpg').convert(),(1.1,1.1))
-        self.hand = pygame.transform.scale_by(pygame.image.load('graphics/hand.png').convert_alpha(),(0.8,0.8))
+        self.hand = pygame.transform.scale_by(pygame.image.load('graphics/hand.png').convert_alpha(),(0.7,0.7))
 
     def load_tmx_map(self):
         tmx_map = load_pygame('maps/demo_map.tmx')
@@ -50,6 +50,9 @@ class Game:
                     world_map[int(obj.y//32)+j][int(obj.x//32)+i] = int(obj.name)
 
         for obj in tmx_map.get_layer_by_name('decorations'):
+            billboards.append(Billboard(obj.x/32,obj.y/32,f'graphics/decorations/{obj.name}.png',1,relative_heights[obj.name]))
+
+        for obj in tmx_map.get_layer_by_name('items'):
             billboards.append(Billboard(obj.x/32,obj.y/32,f'graphics/decorations/{obj.name}.png',1,relative_heights[obj.name]))
 
         print(world_map)
