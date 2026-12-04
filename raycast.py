@@ -1,5 +1,6 @@
 from settings import *
 from billboard import Billboard
+import numpy as np
 
 class Raycaster:
     def __init__(self, player,map):
@@ -14,6 +15,58 @@ class Raycaster:
         self.texture_width = self.wall_textures[1].get_width()
         self.texture_height = self.wall_textures[1].get_height()
         self.map = map
+
+        self.floor_texture = pygame.image.load(
+            "textures/floor_brown.png"
+        ).convert()
+
+        self.floor_texture = pygame.transform.scale(
+            self.floor_texture, (256, 256)
+        )
+
+        self.floor_width = self.floor_texture.get_width()
+        self.floor_height = self.floor_texture.get_height()
+
+    def render_floor(self, surface):
+        proj_plane = (WINDOW_WIDTH / 2) / tan(FOV / 2)
+        horizon = WINDOW_HEIGHT // 2
+
+        # Get texture as a NumPy array
+        texture = pygame.surfarray.array3d(self.floor_texture)
+
+        # Calculate camera direction and plane
+        dir_x = cos(self.player.angle)
+        dir_y = sin(self.player.angle)
+
+        plane_x = -dir_y * tan(FOV / 2)
+        plane_y = dir_x * tan(FOV / 2)
+
+        # Pixel positions across the screen
+        screen_x = np.arange(WINDOW_WIDTH)
+
+        camera_x = 2 * screen_x / WINDOW_WIDTH - 1
+
+        ray_dir_x = dir_x + plane_x * camera_x
+        ray_dir_y = dir_y + plane_y * camera_x
+
+        for y in range(horizon + 1, WINDOW_HEIGHT):
+
+            row_distance = (
+                0.5 * proj_plane / (y - horizon)
+            )
+
+            world_x = self.player.pos.x + ray_dir_x * row_distance
+            world_y = self.player.pos.y + ray_dir_y * row_distance
+
+            tex_x = (world_x % 1 * self.floor_width).astype(int)
+            tex_y = (world_y % 1 * self.floor_height).astype(int)
+
+            pixels = texture[tex_x, tex_y]
+
+            pygame.surfarray.blit_array(
+                surface.subsurface((0, y, WINDOW_WIDTH, 1)),
+                pixels.reshape(WINDOW_WIDTH, 1, 3)
+            )
 
     def cast_ray(self, ray_angle):
         ray_dir = vector(cos(ray_angle), sin(ray_angle))
@@ -175,6 +228,7 @@ class Raycaster:
             (35, 35, 35),
             (0, WINDOW_HEIGHT // 2, WINDOW_WIDTH, WINDOW_HEIGHT // 2)
         )
+        self.render_floor(surface)
 
         ray_width = WINDOW_WIDTH / NUM_RAYS
 

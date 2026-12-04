@@ -3,6 +3,7 @@ from settings import *
 from player import Player
 from billboard import Billboard
 from pytmx import load_pygame
+import numpy as np
 
 class Game:
     def __init__(self):
