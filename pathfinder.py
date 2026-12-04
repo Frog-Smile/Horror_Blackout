@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 class PathFinder:
     def __init__(self,grid,start_loc,end_loc,mode='8_dir'):
         self.nodes = []
@@ -168,5 +167,4 @@ class Node:
         self.f = 0
         self.g = 0
         self.h = 0
->>>>>>> d40438866e33ad98ee2a1095f3d3cb9659e588a2
         self.parent = None
