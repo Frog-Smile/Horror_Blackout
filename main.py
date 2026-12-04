@@ -53,7 +53,7 @@ class Game:
             billboards.append(Billboard(obj.x/32,obj.y/32,f'graphics/decorations/{obj.name}.png',1,relative_heights[obj.name]))
 
         for obj in tmx_map.get_layer_by_name('items'):
-            billboards.append(Billboard(obj.x/32,obj.y/32,f'graphics/decorations/{obj.name}.png',1,relative_heights[obj.name]))
+            billboards.append(Billboard(obj.x/32,obj.y/32,f'graphics/interactive/{obj.name}.png',1,relative_heights[obj.name]))
 
         print(world_map)
 

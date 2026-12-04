@@ -35,5 +35,6 @@ NUM_RAYS = 2000
 relative_heights = {
     'chandelier': -0.4,
     'skull': 0.45,
-    'doll':0.4
+    'doll':0.4,
+    'key':0.5
 }
