@@ -81,7 +81,7 @@
   <object id="140" name="1" x="128" y="384" width="224" height="32"/>
   <object id="197" name="1" x="640" y="128" width="32" height="128"/>
  </objectgroup>
- <objectgroup id="3" name="decorations" visible="0">
+ <objectgroup id="3" name="decorations">
   <object id="7" name="chandelier" x="256" y="48">
    <point/>
   </object>
@@ -112,7 +112,7 @@
   <object id="142" name="chandelier" x="512" y="128">
    <point/>
   </object>
-  <object id="143" name="chandelier" x="640" y="128">
+  <object id="143" name="chandelier" x="584" y="128">
    <point/>
   </object>
   <object id="144" name="chandelier" x="696" y="224">
@@ -136,10 +136,10 @@
   <object id="164" name="skull" x="40" y="192">
    <point/>
   </object>
-  <object id="165" name="skull" x="296" y="40">
+  <object id="165" name="skull" x="296" y="56">
    <point/>
   </object>
-  <object id="166" name="skull" x="640" y="40">
+  <object id="166" name="skull" x="632" y="56">
    <point/>
   </object>
   <object id="167" name="skull" x="872" y="96">
@@ -178,10 +178,10 @@
   <object id="178" name="skull" x="48" y="520">
    <point/>
   </object>
-  <object id="179" name="skull" x="416" y="512">
+  <object id="179" name="skull" x="416" y="496">
    <point/>
   </object>
-  <object id="180" name="skull" x="520" y="480">
+  <object id="180" name="skull" x="520" y="472">
    <point/>
   </object>
   <object id="181" name="chandelier" x="680" y="680">
