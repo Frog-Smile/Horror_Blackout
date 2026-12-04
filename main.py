@@ -15,10 +15,26 @@ class Game:
         pygame.mouse.set_visible(False)
         pygame.event.set_grab(True)
         self.billboards = [Billboard(3.5, 1.5,"graphics/decorations/hanging_chandelier.png",height=1.5)]
+        self.load_tmx_map()
 
     def load_tmx_map(self):
-        map = load_pygame('maps/demo_map.tmx')
+        tmx_map = load_pygame('maps/demo_map.tmx')
 
+        world_map = [
+            [0 for _ in range(tmx_map.width)]
+            for _ in range(tmx_map.height)
+        ]
+
+        for obj in tmx_map.get_layer_by_name('walls'):
+            print(obj.x,obj.y,obj.name)
+            for i in range(int(obj.width/32)):
+                for j in range(int(obj.width/32)):
+                    world_map[int(obj.y//32+j)][int(obj.x//32+i)] = obj.name
+
+        print(world_map)
+
+        return world_map
+    
     def draw_map(self):
         for i,row in enumerate(WORLD_MAP):
             for j,col in enumerate(row):
