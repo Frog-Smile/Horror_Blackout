@@ -31,3 +31,9 @@ TILE_SIZE = 64
 
 FOV = 2 * pi / 4
 NUM_RAYS = 2000
+
+relative_heights = {
+    'chandelier': -0.4,
+    'skull': 0.45,
+    'doll':0.4
+}
