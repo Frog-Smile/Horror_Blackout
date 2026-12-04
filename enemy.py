@@ -36,7 +36,7 @@ class Enemy(Billboard):
         self.path_index = 0
 
         # Movement
-        self.speed = 1.4
+        self.speed = 1.2
         self.attack_distance = 0.3
 
         # Path recalculation

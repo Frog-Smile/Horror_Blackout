@@ -18,7 +18,7 @@ class Game:
         pygame.mouse.set_visible(False)
         pygame.event.set_grab(True)
         self.enemies = [
-            Enemy(28.5, 2.5, self.map)
+            Enemy(28.5, 8.5, self.map)
         ]
         self.billboards = self.billboards + self.enemies
 
@@ -39,7 +39,12 @@ class Game:
 
         self.interaction_range = 1.5
         self.nearby_key = None
-        self.nearby_door = None
+        self.nearby_lock = None
+
+        self.message = ""
+        self.message_timer = 0
+        self.message_duration = 2
+        self.message_font = pygame.font.Font(None, 36)
         self.inventory = []
 
         self.key_states = {billboard.target: "missing" for billboard in self.billboards if getattr(billboard, "is_key", False)}
@@ -84,17 +89,44 @@ class Game:
         for obj in tmx_map.get_layer_by_name('interact'):
             x = int(obj.x // 32)
             y = int(obj.y // 32)
-
             target = int(obj.properties["target"])
 
             world_map[y][x] = 6
 
-            doors.append({
+            door = {
                 "x": x,
                 "y": y,
                 "target": target,
-                "opened": False
-            })
+                "opened": False,
+                "locks": []
+            }
+
+            # One lock on each face of the door
+            lock_positions = [
+                (x + 0.5, y - 0.04),   # North
+                (x + 0.5, y + 1.04),   # South
+                (x - 0.04, y + 0.5),   # West
+                (x + 1.04, y + 0.5)    # East
+            ]
+
+            for lock_x, lock_y in lock_positions:
+                lock = Billboard(
+                    lock_x,
+                    lock_y,
+                    "graphics/interactive/lock.png",
+                    1,
+                    0
+                )
+
+                lock.is_lock = True
+                lock.target = target
+                lock.door = door
+                lock.highlighted = False
+
+                billboards.append(lock)
+                door["locks"].append(lock)
+
+            doors.append(door)
 
         return world_map, billboards, doors
     
@@ -145,55 +177,72 @@ class Game:
 
     def update_interactions(self, dt):
         self.nearby_key = None
-        self.nearby_door = None
+        self.nearby_lock = None
 
         closest_key_distance = self.interaction_range
-        closest_door_distance = self.interaction_range
+        closest_lock_distance = self.interaction_range
 
-        # Find nearby keys
         for billboard in self.billboards:
-            if not getattr(billboard, "is_key", False):
-                continue
-
             billboard.highlighted = False
 
             distance = billboard.pos.distance_to(self.player.pos)
 
-            if distance < closest_key_distance:
-                closest_key_distance = distance
-                self.nearby_key = billboard
+            if getattr(billboard, "is_key", False):
+                if distance < closest_key_distance:
+                    closest_key_distance = distance
+                    self.nearby_key = billboard
+
+            elif getattr(billboard, "is_lock", False):
+                if distance < closest_lock_distance:
+                    closest_lock_distance = distance
+                    self.nearby_lock = billboard
 
         if self.nearby_key:
             self.nearby_key.highlighted = True
 
-        # Find nearby doors
-        for door in self.doors:
-            if door["opened"]:
-                continue
-
-            door_pos = vector(
-                door["x"] + 0.5,
-                door["y"] + 0.5
-            )
-
-            distance = door_pos.distance_to(self.player.pos)
-
-            if distance < closest_door_distance:
-                closest_door_distance = distance
-                self.nearby_door = door
+        if self.nearby_lock:
+            self.nearby_lock.highlighted = True
 
         self.hand_grab_timer = max(
             0,
             self.hand_grab_timer - dt
         )
 
+        self.message_timer = max(0, self.message_timer - dt)
+
+        if self.message_timer == 0:
+            self.message = ""
+
+    def draw_message(self):
+        if self.message_timer > 0:
+            text = self.message_font.render(
+                self.message,
+                True,
+                (255, 255, 255)
+            )
+
+            rect = text.get_rect(
+                center=(WINDOW_WIDTH // 2, WINDOW_HEIGHT - 100)
+            )
+
+            background = rect.inflate(30, 16)
+
+            pygame.draw.rect(
+                self.display_surface,
+                (0, 0, 0),
+                background
+            )
+
+            self.display_surface.blit(text, rect)
+
     def interact(self):
         self.hand_grab_timer = self.grab_duration
 
-        # Prioritise doors if both are nearby
-        if self.nearby_door:
-            door = self.nearby_door
-            target = door["target"]
+        # Locks take priority over keys
+        if self.nearby_lock:
+            lock = self.nearby_lock
+            door = lock.door
+            target = lock.target
 
             if self.key_states.get(target) == "collected":
                 self.key_states[target] = "used"
@@ -204,7 +253,21 @@ class Game:
                 door["opened"] = True
                 self.map[door["y"]][door["x"]] = 0
 
-                self.nearby_door = None
+                # Update player collision
+                self.player.world_map_rects = (
+                    self.player.generate_map_rects(self.map)
+                )
+
+                # Remove all four locks
+                for door_lock in door["locks"]:
+                    if door_lock in self.billboards:
+                        self.billboards.remove(door_lock)
+
+                self.nearby_lock = None
+
+            else:
+                self.message = "The key doesn't fit."
+                self.message_timer = self.message_duration
 
             return
 
@@ -243,6 +306,7 @@ class Game:
                 (hand_x, hand_y)
             )
             self.draw_key_bar()
+            self.draw_message()
 
             for enemy in self.enemies:
                 enemy.update(dt,self.player.pos)
