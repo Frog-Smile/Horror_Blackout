@@ -46,6 +46,9 @@ class Enemy(Billboard):
 
         self.grounded = True
 
+        # Chase activation
+        self.alerted = False
+
     def set_state(self, state):
         if state not in self.ANIMATIONS:
             return
@@ -201,22 +204,60 @@ class Enemy(Billboard):
     # --------------------------------------------------
     # UPDATE
     # --------------------------------------------------
-    
+
     def update(self, dt, target_pos):
         target_pos = pygame.Vector2(target_pos)
 
-        distance = self.pos.distance_to(target_pos)
-
+        # Activate chasing permanently when the player is seen
         if self.has_line_of_sight(target_pos):
+            self.alerted = True
 
-            if distance > self.attack_distance:
+        # Remain idle until first spotting the player
+        if not self.alerted:
+            self.set_state("idle")
+
+        else:
+            distance = self.pos.distance_to(target_pos)
+
+            # Attack range
+            if distance <= self.attack_distance:
+                self.path = []
+                self.path_index = 0
+                self.set_state("idle")
+
+            # Player is visible: pursue directly
+            elif self.has_line_of_sight(target_pos):
+
+                self.path = []
+                self.path_index = 0
+
                 self.move_towards(target_pos, dt)
                 self.set_state("run")
+
+            # Player is hidden: use A*
             else:
-                self.set_state("idle")
+                self.repath_timer -= dt
+
+                target_tile = (
+                    int(target_pos.x),
+                    int(target_pos.y)
+                )
+
+                if (
+                    self.repath_timer <= 0
+                    or target_tile != self.last_target_tile
+                ):
+                    self.find_path_to_player(target_pos)
+                    self.repath_timer = self.repath_delay
+
+                if self.move_along_path(dt):
+                    self.set_state("run")
+                else:
+                    self.set_state("idle")
 
         # Update animation
         self.animation.update(dt)
+
         self.image = self.animation.get_image()
 
         # Keep billboard dimensions consistent
