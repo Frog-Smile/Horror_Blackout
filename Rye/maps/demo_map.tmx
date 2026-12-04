@@ -1,0 +1,300 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="30" height="30" tilewidth="32" tileheight="32" infinite="0" nextlayerid="9" nextobjectid="222">
+ <objectgroup id="2" name="walls">
+  <object id="1" name="3" x="0" y="0" width="32" height="960"/>
+  <object id="3" name="1" x="32" y="0" width="928" height="32"/>
+  <object id="46" name="1" x="64" y="64" width="32" height="192"/>
+  <object id="47" name="4" x="32" y="320" width="288" height="32"/>
+  <object id="48" name="2" x="96" y="64" width="96" height="32"/>
+  <object id="49" name="2" x="288" y="64" width="320" height="32"/>
+  <object id="50" name="1" x="320" y="128" width="32" height="224"/>
+  <object id="52" name="2" x="608" y="64" width="192" height="32"/>
+  <object id="56" name="2" x="768" y="96" width="32" height="96"/>
+  <object id="59" name="2" x="768" y="192" width="128" height="32"/>
+  <object id="62" name="1" x="928" y="32" width="32" height="928"/>
+  <object id="65" name="1" x="32" y="928" width="896" height="32"/>
+  <object id="68" name="3" x="864" y="224" width="32" height="128"/>
+  <object id="70" name="1" x="864" y="384" width="32" height="128"/>
+  <object id="71" name="1" x="864" y="544" width="32" height="128"/>
+  <object id="72" name="1" x="864" y="704" width="32" height="128"/>
+  <object id="73" name="1" x="864" y="864" width="32" height="64"/>
+  <object id="74" name="1" x="704" y="704" width="160" height="32"/>
+  <object id="75" name="1" x="768" y="640" width="96" height="32"/>
+  <object id="77" name="1" x="800" y="576" width="64" height="32"/>
+  <object id="79" name="1" x="704" y="512" width="32" height="96"/>
+  <object id="80" name="1" x="64" y="512" width="640" height="32"/>
+  <object id="81" name="1" x="32" y="608" width="32" height="32"/>
+  <object id="82" name="3" x="32" y="416" width="832" height="32"/>
+  <object id="83" name="1" x="64" y="544" width="32" height="96"/>
+  <object id="84" name="1" x="448" y="480" width="32" height="32"/>
+  <object id="85" name="1" x="544" y="448" width="32" height="32"/>
+  <object id="86" name="1" x="256" y="480" width="32" height="32"/>
+  <object id="87" name="1" x="352" y="448" width="32" height="32"/>
+  <object id="88" name="1" x="64" y="480" width="32" height="32"/>
+  <object id="89" name="1" x="160" y="448" width="32" height="32"/>
+  <object id="90" name="1" x="640" y="480" width="32" height="32"/>
+  <object id="91" name="1" x="736" y="864" width="128" height="32"/>
+  <object id="92" name="1" x="736" y="832" width="32" height="32"/>
+  <object id="93" name="1" x="544" y="768" width="224" height="32"/>
+  <object id="94" name="1" x="800" y="768" width="64" height="32"/>
+  <object id="95" name="1" x="640" y="832" width="96" height="32"/>
+  <object id="96" name="1" x="576" y="832" width="32" height="32"/>
+  <object id="97" name="1" x="672" y="864" width="32" height="32"/>
+  <object id="98" name="1" x="544" y="832" width="32" height="96"/>
+  <object id="99" name="1" x="608" y="896" width="32" height="32"/>
+  <object id="100" name="1" x="608" y="672" width="32" height="96"/>
+  <object id="101" name="1" x="608" y="576" width="32" height="64"/>
+  <object id="102" name="1" x="640" y="576" width="64" height="32"/>
+  <object id="103" name="1" x="416" y="608" width="192" height="32"/>
+  <object id="104" name="1" x="384" y="608" width="32" height="128"/>
+  <object id="105" name="1" x="416" y="672" width="160" height="32"/>
+  <object id="106" name="1" x="384" y="768" width="96" height="32"/>
+  <object id="107" name="1" x="544" y="736" width="32" height="32"/>
+  <object id="108" name="1" x="320" y="672" width="32" height="128"/>
+  <object id="109" name="1" x="320" y="544" width="32" height="96"/>
+  <object id="110" name="1" x="416" y="576" width="64" height="32"/>
+  <object id="111" name="1" x="544" y="576" width="32" height="32"/>
+  <object id="112" name="1" x="256" y="672" width="32" height="96"/>
+  <object id="113" name="1" x="160" y="800" width="192" height="32"/>
+  <object id="114" name="1" x="192" y="672" width="32" height="96"/>
+  <object id="115" name="1" x="128" y="672" width="32" height="160"/>
+  <object id="116" name="1" x="160" y="576" width="96" height="64"/>
+  <object id="117" name="1" x="256" y="608" width="32" height="32"/>
+  <object id="118" name="1" x="128" y="576" width="32" height="32"/>
+  <object id="119" name="1" x="64" y="640" width="32" height="128"/>
+  <object id="120" name="1" x="64" y="800" width="32" height="96"/>
+  <object id="121" name="1" x="128" y="864" width="32" height="64"/>
+  <object id="122" name="1" x="160" y="864" width="96" height="32"/>
+  <object id="123" name="1" x="288" y="864" width="160" height="32"/>
+  <object id="125" name="1" x="448" y="832" width="32" height="96"/>
+  <object id="126" name="1" x="480" y="832" width="32" height="32"/>
+  <object id="127" name="1" x="512" y="896" width="32" height="32"/>
+  <object id="129" name="3" x="352" y="256" width="448" height="64"/>
+  <object id="132" name="1" x="544" y="160" width="32" height="96"/>
+  <object id="133" name="1" x="448" y="96" width="32" height="160"/>
+  <object id="134" name="3" x="608" y="352" width="32" height="64"/>
+  <object id="135" name="1" x="704" y="320" width="32" height="64"/>
+  <object id="136" name="1" x="800" y="352" width="32" height="64"/>
+  <object id="137" name="1" x="640" y="384" width="32" height="32"/>
+  <object id="138" name="1" x="736" y="320" width="32" height="32"/>
+  <object id="139" name="2" x="384" y="352" width="224" height="32"/>
+  <object id="140" name="1" x="128" y="384" width="224" height="32"/>
+  <object id="197" name="1" x="640" y="128" width="32" height="128"/>
+  <object id="216" name="doll" x="272" y="856">
+   <point/>
+  </object>
+  <object id="217" name="doll" x="264" y="912">
+   <point/>
+  </object>
+  <object id="218" name="doll" x="856" y="368">
+   <point/>
+  </object>
+  <object id="219" name="doll" x="824" y="264">
+   <point/>
+  </object>
+  <object id="220" name="doll" x="696" y="136">
+   <point/>
+  </object>
+  <object id="221" name="2" x="224" y="64" width="64" height="32"/>
+ </objectgroup>
+ <objectgroup id="3" name="decorations">
+  <object id="7" name="chandelier" x="256" y="48">
+   <point/>
+  </object>
+  <object id="15" name="chandelier" x="576" y="48">
+   <point/>
+  </object>
+  <object id="16" name="chandelier" x="840" y="48">
+   <point/>
+  </object>
+  <object id="17" name="chandelier" x="840" y="48">
+   <point/>
+  </object>
+  <object id="28" name="chandelier" x="160" y="160">
+   <point/>
+  </object>
+  <object id="29" name="chandelier" x="256" y="160">
+   <point/>
+  </object>
+  <object id="31" name="chandelier" x="160" y="256">
+   <point/>
+  </object>
+  <object id="32" name="chandelier" x="256" y="256">
+   <point/>
+  </object>
+  <object id="141" name="chandelier" x="416" y="128">
+   <point/>
+  </object>
+  <object id="142" name="chandelier" x="512" y="128">
+   <point/>
+  </object>
+  <object id="143" name="chandelier" x="584" y="128">
+   <point/>
+  </object>
+  <object id="144" name="chandelier" x="696" y="224">
+   <point/>
+  </object>
+  <object id="158" name="chandelier" x="384" y="224">
+   <point/>
+  </object>
+  <object id="159" name="chandelier" x="800" y="512">
+   <point/>
+  </object>
+  <object id="160" name="skull" x="280" y="288">
+   <point/>
+  </object>
+  <object id="162" name="skull" x="120" y="312">
+   <point/>
+  </object>
+  <object id="163" name="skull" x="272" y="312">
+   <point/>
+  </object>
+  <object id="164" name="skull" x="40" y="192">
+   <point/>
+  </object>
+  <object id="165" name="skull" x="296" y="56">
+   <point/>
+  </object>
+  <object id="166" name="skull" x="632" y="56">
+   <point/>
+  </object>
+  <object id="167" name="skull" x="872" y="96">
+   <point/>
+  </object>
+  <object id="168" name="skull" x="880" y="128">
+   <point/>
+  </object>
+  <object id="169" name="skull" x="904" y="88">
+   <point/>
+  </object>
+  <object id="170" name="skull" x="920" y="120">
+   <point/>
+  </object>
+  <object id="171" name="skull" x="728" y="648">
+   <point/>
+  </object>
+  <object id="172" name="skull" x="456" y="712">
+   <point/>
+  </object>
+  <object id="173" name="skull" x="256" y="856">
+   <point/>
+  </object>
+  <object id="174" name="skull" x="112" y="840">
+   <point/>
+  </object>
+  <object id="175" name="skull" x="680" y="912">
+   <point/>
+  </object>
+  <object id="176" name="skull" x="768" y="816">
+   <point/>
+  </object>
+  <object id="177" name="skull" x="208" y="464">
+   <point/>
+  </object>
+  <object id="178" name="skull" x="48" y="520">
+   <point/>
+  </object>
+  <object id="179" name="skull" x="416" y="496">
+   <point/>
+  </object>
+  <object id="180" name="skull" x="520" y="472">
+   <point/>
+  </object>
+  <object id="181" name="chandelier" x="680" y="680">
+   <point/>
+  </object>
+  <object id="182" name="chandelier" x="296" y="720">
+   <point/>
+  </object>
+  <object id="183" name="chandelier" x="400" y="832">
+   <point/>
+  </object>
+  <object id="184" name="chandelier" x="56" y="848">
+   <point/>
+  </object>
+  <object id="185" name="chandelier" x="728" y="680">
+   <point/>
+  </object>
+  <object id="188" name="doll" x="912" y="240">
+   <point/>
+  </object>
+  <object id="208" name="doll" x="912" y="464">
+   <point/>
+  </object>
+  <object id="209" name="doll" x="912" y="768">
+   <point/>
+  </object>
+  <object id="210" name="doll" x="856" y="856">
+   <point/>
+  </object>
+  <object id="211" name="doll" x="720" y="824">
+   <point/>
+  </object>
+  <object id="212" name="doll" x="632" y="856">
+   <point/>
+  </object>
+  <object id="213" name="doll" x="728" y="904">
+   <point/>
+  </object>
+  <object id="214" name="doll" x="512" y="808">
+   <point/>
+  </object>
+  <object id="215" name="doll" x="408" y="840">
+   <point/>
+  </object>
+ </objectgroup>
+ <objectgroup id="8" name="interact">
+  <object id="195" name="door" x="320" y="96" width="32" height="32">
+   <properties>
+    <property name="target" value="4"/>
+   </properties>
+  </object>
+  <object id="196" name="door" x="256.144" y="897.275" width="8" height="31.8651" rotation="269.526">
+   <properties>
+    <property name="target" value="3"/>
+   </properties>
+  </object>
+  <object id="199" name="door" x="664" y="96" width="8" height="32">
+   <properties>
+    <property name="target" value="1"/>
+   </properties>
+  </object>
+  <object id="207" name="door" x="608" y="848" width="8" height="31.9989" rotation="269.526">
+   <properties>
+    <property name="target" value="2"/>
+   </properties>
+  </object>
+ </objectgroup>
+ <objectgroup id="4" name="paths"/>
+ <objectgroup id="5" name="items">
+  <object id="201" name="key" x="864" y="88">
+   <properties>
+    <property name="target" value="1"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="202" name="key" x="816" y="912">
+   <properties>
+    <property name="target" value="3"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="203" name="key" x="352" y="920">
+   <properties>
+    <property name="target" value="4"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="204" name="key" x="624" y="152">
+   <properties>
+    <property name="target" value="2"/>
+   </properties>
+   <point/>
+  </object>
+ </objectgroup>
+ <objectgroup id="7" name="spawners">
+  <object id="190" name="player" x="48" y="56">
+   <point/>
+  </object>
+ </objectgroup>
+</map>
