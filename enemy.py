@@ -178,7 +178,7 @@ class Enemy(Billboard):
 
         movement = min(self.speed * dt, distance)
 
-        self.pos += direction.normalize() * movement
+        self.move_with_collision(direction.normalize() * movement)
 
         return True
 
@@ -201,10 +201,46 @@ class Enemy(Billboard):
 
         return False
 
-    # --------------------------------------------------
-    # UPDATE
-    # --------------------------------------------------
+    def can_occupy(self, position):
+        radius = 0.2
 
+        points = [
+            (position.x - radius, position.y - radius),
+            (position.x + radius, position.y - radius),
+            (position.x - radius, position.y + radius),
+            (position.x + radius, position.y + radius)
+        ]
+
+        for x, y in points:
+            tile_x = int(x)
+            tile_y = int(y)
+
+            if not (
+                0 <= tile_y < len(self.world_map)
+                and 0 <= tile_x < len(self.world_map[0])
+                and self.world_map[tile_y][tile_x] == 0
+            ):
+                return False
+
+        return True
+
+    def move_with_collision(self, movement):
+        steps = max(1, int(movement.length() / 0.05) + 1)
+        step = movement / steps
+
+        for _ in range(steps):
+            # Try horizontal movement
+            new_pos = self.pos + pygame.Vector2(step.x, 0)
+
+            if self.can_occupy(new_pos):
+                self.pos.x = new_pos.x
+
+            # Try vertical movement
+            new_pos = self.pos + pygame.Vector2(0, step.y)
+
+            if self.can_occupy(new_pos):
+                self.pos.y = new_pos.y
+    
     def update(self, dt, target_pos):
         target_pos = pygame.Vector2(target_pos)
 
