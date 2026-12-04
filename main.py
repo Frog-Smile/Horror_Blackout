@@ -41,6 +41,8 @@ class Game:
         self.nearby_key = None
         self.inventory = []
 
+        self.key_states = {billboard.target: "missing" for billboard in self.billboards if getattr(billboard, "is_key", False)}
+
     def load_tmx_map(self):
         tmx_map = load_pygame('maps/demo_map.tmx')
 
@@ -60,7 +62,7 @@ class Game:
             billboards.append(Billboard(obj.x/32,obj.y/32,f'graphics/decorations/{obj.name}.png',1,relative_heights[obj.name]))
 
         for obj in tmx_map.get_layer_by_name('items'):
-            item = Billboard(
+            billboard = Billboard(
                 obj.x / 32,
                 obj.y / 32,
                 f'graphics/interactive/{obj.name}.png',
@@ -68,14 +70,50 @@ class Game:
                 relative_heights[obj.name]
             )
 
-            item.item_name = obj.name.lower()
-            item.is_key = item.item_name == "key"
-            item.highlighted = False
+            if obj.name == "key":
+                billboard.is_key = True
+                billboard.target = int(obj.properties["target"])
 
-            billboards.append(item)
+            billboards.append(billboard)
 
         return world_map,billboards
+
     
+    
+    def draw_key_icon(self, x, y, state):
+        if state == "missing":
+            colour = (0, 0, 0)
+        elif state == "collected":
+            colour = (220, 180, 70)
+        else:  # used
+            colour = (110, 110, 110)
+
+        # Key head
+        pygame.draw.circle(self.display_surface, colour, (x + 10, y + 10), 9)
+
+        # Hole in the key head
+        pygame.draw.circle(self.display_surface, (25, 25, 25), (x + 10, y + 10), 3)
+
+        # Key shaft
+        pygame.draw.rect(self.display_surface, colour, (x + 17, y + 7, 25, 6))
+
+        # Teeth
+        pygame.draw.rect(self.display_surface, colour, (x + 33, y + 7, 5, 11))
+        pygame.draw.rect(self.display_surface, colour, (x + 39, y + 7, 5, 9))
+
+
+    def draw_key_bar(self):
+        key_width = 55
+        total_width = len(self.key_states) * key_width
+        start_x = (WINDOW_WIDTH - total_width) // 2
+
+        for i, (target, state) in enumerate(sorted(self.key_states.items())):
+            self.draw_key_icon(
+                start_x + i * key_width,
+                15,
+                state
+            )
+
     def draw_map(self):
         for i,row in enumerate(WORLD_MAP):
             for j,col in enumerate(row):
@@ -107,12 +145,12 @@ class Game:
 
         self.hand_grab_timer = max(0, self.hand_grab_timer - dt)
 
-
     def grab(self):
         self.hand_grab_timer = self.grab_duration
 
         if self.nearby_key:
             self.inventory.append("key")
+            self.key_states[self.nearby_key.target] = 'collected'
             self.billboards.remove(self.nearby_key)
             self.nearby_key = None
 
@@ -140,6 +178,7 @@ class Game:
                 self.hand,
                 (hand_x, hand_y)
             )
+            self.draw_key_bar()
 
             for enemy in self.enemies:
                 enemy.update(dt,self.player.pos)

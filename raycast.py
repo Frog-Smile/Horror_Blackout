@@ -12,9 +12,14 @@ class Raycaster:
             3: pygame.image.load("textures/white_brick.png").convert(),
             4: pygame.image.load("textures/square_brick.png").convert(),
             5: pygame.image.load("textures/red_brick.png").convert(),
+            6: pygame.image.load("textures/door.png").convert(),
         }
         self.texture_width = self.wall_textures[1].get_width()
         self.texture_height = self.wall_textures[1].get_height()
+        self.wall_textures[6] = pygame.transform.scale(
+            self.wall_textures[6],
+            (self.texture_width, self.texture_height)
+        )
         self.map = map
 
         self.wall_variants = {}
@@ -26,8 +31,13 @@ class Raycaster:
             for x, wall_id in enumerate(row):
                 if wall_id == 0:
                     continue
-
                 texture = self.wall_textures[wall_id].copy()
+                
+                # Doors should not receive random blood stains
+                if wall_id == 6:
+                    self.wall_variants[(x, y)] = texture
+                    continue
+                        
 
                 # 10% chance for this individual wall
                 if random.random() < 0.10:
