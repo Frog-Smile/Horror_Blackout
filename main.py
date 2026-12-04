@@ -18,7 +18,7 @@ class Game:
         pygame.mouse.set_visible(False)
         pygame.event.set_grab(True)
         self.enemies = [
-            Enemy(28.5, 28.5, self.map)
+            Enemy(5.5, 5.5, self.map)
         ]
         self.billboards = self.billboards + self.enemies
 

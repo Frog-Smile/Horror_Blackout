@@ -170,10 +170,13 @@ class Raycaster:
                 1
             )
 
+    
     def draw_billboard(self, surface, billboard, depth_buffer):
         proj_plane = (WINDOW_WIDTH / 2) / tan(FOV / 2)
-        forward = vector(cos(self.player.angle),sin(self.player.angle))
-        right = vector(-sin(self.player.angle),cos(self.player.angle))
+
+        forward = vector(cos(self.player.angle), sin(self.player.angle))
+        right = vector(-sin(self.player.angle), cos(self.player.angle))
+
         relative = billboard.pos - self.player.pos
 
         depth = relative.dot(forward)
@@ -181,22 +184,42 @@ class Raycaster:
 
         if depth <= 0.1:
             return
-        
-        screen_x = WINDOW_WIDTH / 2 + lateral * proj_plane / depth
-        sprite_height = int(billboard.height * proj_plane / depth) /3 *billboard.size
-        sprite_width = int(billboard.width * proj_plane / depth) /3 *billboard.size
 
-        if sprite_height <= 0 or sprite_width <= 0:
-            return
+        screen_x = WINDOW_WIDTH / 2 + lateral * proj_plane / depth
+
+        sprite_height = max(1, int(
+            billboard.height * proj_plane / depth / 3 * billboard.size
+        ))
+
+        sprite_width = max(1, int(
+            billboard.width * proj_plane / depth / 3 * billboard.size
+        ))
 
         sprite = pygame.transform.scale(
             billboard.image,
             (sprite_width, sprite_height)
         )
 
-        rect = sprite.get_rect(
-            center=(int(screen_x), WINDOW_HEIGHT // 2 + billboard.relative_y * proj_plane / depth)
-        )
+        if getattr(billboard, "grounded", False):
+            # Enemy: anchor its feet to the projected floor
+            bottom_y = (
+                WINDOW_HEIGHT // 2
+                + 0.5 * proj_plane / depth
+                - billboard.relative_y * proj_plane / depth
+            )
+
+            rect = sprite.get_rect(
+                midbottom=(int(screen_x), int(bottom_y))
+            )
+        else:
+            # Everything else: preserve original positioning
+            rect = sprite.get_rect(
+                center=(
+                    int(screen_x),
+                    WINDOW_HEIGHT // 2
+                    + billboard.relative_y * proj_plane / depth
+                )
+            )
 
         start_x = max(0, rect.left)
         end_x = min(WINDOW_WIDTH, rect.right)
@@ -215,6 +238,7 @@ class Raycaster:
                 )
 
                 surface.blit(column, (x, rect.top))
+
     
     def render_3d(self, surface,billboards=[]):
         results = self.raycast_fov()
