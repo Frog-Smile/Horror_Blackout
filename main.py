@@ -44,10 +44,21 @@ class Game:
         self.message = ""
         self.message_timer = 0
         self.message_duration = 2
-        self.message_font = pygame.font.Font(None, 36)
+        self.message_font = pygame.font.Font('font.ttf', 36)
         self.inventory = []
 
         self.key_states = {billboard.target: "missing" for billboard in self.billboards if getattr(billboard, "is_key", False)}
+
+        self.intro_timer = 3.0
+        self.darkness_started = False
+
+        # Flashlight
+        self.darkness_timer = 10.0
+        self.flashlight_collected = False
+        self.battery_collected = False
+        self.battery_charge = 0.0
+
+        self.battery_drain_per_unit = 0.3
 
     def load_tmx_map(self):
         tmx_map = load_pygame('maps/demo_map.tmx')
@@ -225,14 +236,6 @@ class Game:
                 center=(WINDOW_WIDTH // 2, WINDOW_HEIGHT - 100)
             )
 
-            background = rect.inflate(30, 16)
-
-            pygame.draw.rect(
-                self.display_surface,
-                (0, 0, 0),
-                background
-            )
-
             self.display_surface.blit(text, rect)
 
     def interact(self):
@@ -311,9 +314,9 @@ class Game:
 
             for enemy in self.enemies:
                 if self.player.raycaster.can_see(enemy.pos):
-                    enemy.speed = 0.7
+                    enemy.speed = 0.6
                 else:
-                    enemy.speed = 2
+                    enemy.speed = 1.8
                 enemy.update(dt, self.player.pos)
                 if enemy.pos.distance_to(self.player.pos) < 0.5:
                     self.display_surface.blit(self.jumpscare,(0,0))
