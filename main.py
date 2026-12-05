@@ -60,6 +60,19 @@ class Game:
 
         self.battery_drain_per_unit = 0.3
 
+    def update_lighting(self, dt):
+        if not self.darkness_started:
+            self.intro_timer -= dt
+
+            if self.intro_timer <= 0:
+                self.darkness_started = True
+
+        if self.battery_charge == 0:
+            self.darkness_timer -= dt
+
+            if self.darkness_timer <= 0:
+                self.darkness_timer = 0
+
     def load_tmx_map(self):
         tmx_map = load_pygame('maps/demo_map.tmx')
         world_map = [[0 for _ in range(tmx_map.width)]for _ in range(tmx_map.height)]
@@ -72,15 +85,7 @@ class Game:
                     world_map[int(obj.y // 32) + j][int(obj.x // 32) + i] = int(obj.name)
 
         for obj in tmx_map.get_layer_by_name('decorations'):
-            billboards.append(
-                Billboard(
-                    obj.x / 32,
-                    obj.y / 32,
-                    f'graphics/decorations/{obj.name}.png',
-                    1,
-                    relative_heights[obj.name]
-                )
-            )
+            billboards.append(Billboard(obj.x / 32,obj.y / 32,f'graphics/decorations/{obj.name}.png',1,relative_heights[obj.name]))
 
         for obj in tmx_map.get_layer_by_name('items'):
             billboard = Billboard(

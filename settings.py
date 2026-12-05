@@ -36,5 +36,6 @@ relative_heights = {
     'chandelier': -0.4,
     'skull': 0.45,
     'doll':0.4,
-    'key':0.4
+    'key':0.4,
+    'flashlight':0.5
 }
