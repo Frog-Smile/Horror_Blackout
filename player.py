@@ -11,6 +11,7 @@ class Player:
         self.world_map_rects = self.generate_map_rects(map)
         self.radius = 0.15
         self.raycaster = Raycaster(self,map)
+        self.direction = vector()
 
     def generate_map_rects(self,map):
         rects = []
@@ -34,6 +35,7 @@ class Player:
             self.collision('x')
             self.pos.y += movement.normalize().y * self.speed * dt
             self.collision('y')
+        self.direction = movement
 
     def collision(self,axis):
         for rect in self.world_map_rects:

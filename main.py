@@ -18,7 +18,7 @@ class Game:
         pygame.mouse.set_visible(False)
         pygame.event.set_grab(True)
         self.enemies = [
-            Enemy(28.5, 15.5, self.map)
+            Enemy(16.5, 4.5, self.map)
         ]
         self.billboards = self.billboards + self.enemies
 
@@ -29,11 +29,14 @@ class Game:
 
         self.scream_sound = pygame.mixer.Sound("sounds/scream.mp3")
         self.scream_sound.set_volume(1)
+        self.scream2_sound = pygame.mixer.Sound("sounds/scream2.mp3")
         self.heartbeat = pygame.mixer.Sound("sounds/heartbeat.mp3")
         self.heartbeat.set_volume(5)
         self.jumpscare = pygame.transform.scale_by(pygame.image.load('graphics/momo.jpg').convert(),(1.1,1.1))
         self.hand = pygame.transform.scale_by(pygame.image.load('graphics/hand.png').convert_alpha(),(0.6,0.6))
         self.flashlight_hand = pygame.transform.scale_by(pygame.image.load('graphics/hand_flashlight.png').convert_alpha(),(0.6,0.6))
+        self.blood_background = pygame.transform.scale(pygame.image.load('death_effect.png').convert_alpha(),(WINDOW_WIDTH,WINDOW_HEIGHT))
+        self.freaky_face = pygame.transform.scale(pygame.image.load('graphics/freaky_face.png'),(WINDOW_WIDTH,WINDOW_HEIGHT))
 
         self.hand_grab_timer = 0
         self.grab_duration = 0.2
@@ -61,6 +64,8 @@ class Game:
         self.darkness = 1
 
         self.battery_drain_per_unit = 0.3
+        self.blood_flashes = 10
+        self.black_screen_alpha = 255
 
     def update_lighting(self, dt):
         if not self.darkness_started:
@@ -73,15 +78,22 @@ class Game:
                 self.darkness = float('inf')
 
         elif self.battery_charge == 0:
-            self.darkness_timer = max(self.darkness_timer-dt,0)
+            self.darkness_timer = max(self.darkness_timer-dt,1)
             text = self.large_font.render(str(int(self.darkness_timer)),False,(240,240,240));text_rect = text.get_frect(center=(WINDOW_WIDTH/2,WINDOW_HEIGHT/2))
             self.display_surface.blit(text,text_rect.topleft)
+            if int(self.darkness_timer)<self.blood_flashes:
+                self.display_surface.blit(self.blood_background,(0,0))
+                self.blood_flashes-=0.25
 
         if self.battery_charge != 0 and self.darkness_started:
             self.darkness = self.battery_charge+0.1
 
-        if self.darkness_timer == 0:
-            self.display_surface.fill((0,0,0))
+        if self.darkness_timer == 1:
+            self.display_surface.blit(self.freaky_face,(0,0))
+            surface = pygame.Surface((WINDOW_WIDTH,WINDOW_HEIGHT));surface.set_alpha(self.black_screen_alpha)
+            self.display_surface.blit(surface,(0,0))
+            self.black_screen_alpha = max(0,self.black_screen_alpha-dt*50)
+            self.scream2_sound.play()
 
     def load_tmx_map(self):
         tmx_map = load_pygame('maps/demo_map.tmx')
@@ -333,16 +345,33 @@ class Game:
             self.display_surface.blit(self.hand,(hand_x, hand_y))
             if self.flashlight_collected:
                 self.display_surface.blit(self.flashlight_hand, (100,WINDOW_HEIGHT - self.flashlight_hand.get_height()))
+
+                pygame.draw.rect(self.display_surface,(20,20,20),(WINDOW_WIDTH/2-120,80,240,30))
+                if self.battery_charge < 0.5:
+                    # Red -> Yellow
+                    t = self.battery_charge / 0.5
+                    r = 255
+                    g = int(255 * t)
+                    b = 0
+                else:
+                    # Yellow -> Green
+                    t = (self.battery_charge - 0.5) / 0.5
+                    r = int(255 * (1 - t))
+                    g = 255
+                    b = 0
+                color = (r,g,b)
+                pygame.draw.rect(self.display_surface,color,(WINDOW_WIDTH/2-120,80,self.battery_charge*240,30))
             self.draw_key_bar()
             self.draw_message()
             self.update_lighting(dt)
-
+            if self.player.direction and self.battery_charge > 0:
+                self.battery_charge-=dt/1000
 
             for enemy in self.enemies:
                 if self.player.raycaster.can_see(enemy.pos):
-                    enemy.speed = 0.6
+                    enemy.speed = 0.8
                 else:
-                    enemy.speed = 1.8
+                    enemy.speed = 1.6
                 enemy.update(dt, self.player.pos)
                 if enemy.pos.distance_to(self.player.pos) < 0.5:
                     self.display_surface.blit(self.jumpscare,(0,0))
