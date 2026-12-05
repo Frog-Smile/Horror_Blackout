@@ -53,7 +53,7 @@ class Game:
             pygame.transform.scale_by(pygame.image.load('graphics/unmute.png').convert_alpha(), (0.15, 0.15))
         ]
         self.mute_button_rect = self.mute_buttons[0].get_rect(
-            center=(WINDOW_WIDTH / 2, WINDOW_HEIGHT / 2 + 200)
+            center=(WINDOW_WIDTH / 2, WINDOW_HEIGHT / 2 + 190)
         )
 
         # False = sound on, True = muted.
