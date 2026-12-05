@@ -77,6 +77,7 @@ class Game:
         self.load_alpha = 0
 
         self.game_over_image = pygame.transform.scale(pygame.image.load('graphics/game_over.png').convert(),(WINDOW_WIDTH, WINDOW_HEIGHT))
+        self.win_screen = pygame.transform.scale(pygame.image.load('graphics/win_screen.png').convert(),(WINDOW_WIDTH, WINDOW_HEIGHT))
         self.jumpscare_timer = 0
 
     def reset_game(self):
@@ -154,7 +155,10 @@ class Game:
                     world_map[int(obj.y // 32) + j][int(obj.x // 32) + i] = int(obj.name)
 
         for obj in tmx_map.get_layer_by_name('decorations'):
-            billboards.append(Billboard(obj.x / 32,obj.y / 32,f'graphics/decorations/{obj.name}.png',1,relative_heights[obj.name]))
+            billboard = Billboard(obj.x / 32,obj.y / 32,f'graphics/decorations/{obj.name}.png',1,relative_heights[obj.name],name=obj.name)
+            if obj.name.lower() == 'urn':
+                billboard.is_urn = True
+            billboards.append(billboard)
 
         for obj in tmx_map.get_layer_by_name('items'):
             billboard = Billboard(
@@ -164,6 +168,9 @@ class Game:
                 1,
                 relative_heights[obj.name]
             )
+
+            if obj.name.lower() == "urn":
+                billboard.is_urn = True
 
             if obj.name == "key":
                 billboard.is_key = True
@@ -430,6 +437,16 @@ class Game:
                 self.display_surface.fill((0,0,0))
                 self.player.update(dt)
                 self.draw_map()
+
+                # Touching the urn completes the game.
+                for billboard in self.billboards:
+                    if getattr(billboard, 'is_urn', False):
+                        if billboard.pos.distance_to(self.player.pos) < 0.5:
+                            self.state = 'victory'
+                            pygame.event.set_grab(False)
+                            pygame.mouse.set_visible(True)
+                            break
+
                 progress = 0
                 if self.hand_grab_timer > 0:
                     progress = 1 - self.hand_grab_timer / self.grab_duration
@@ -455,10 +472,11 @@ class Game:
                         b = 0
                     color = (r,g,b)
                     pygame.draw.rect(self.display_surface,color,(WINDOW_WIDTH/2-120,80,self.battery_charge*240,30))
-                self.draw_key_bar()
-                self.draw_message()
-                self.update_lighting(dt)
-                if self.player.direction and self.battery_charge > 0:
+                if self.state == 'play':
+                    self.draw_key_bar()
+                    self.draw_message()
+                    self.update_lighting(dt)
+                if self.state == 'play' and self.player.direction and self.battery_charge > 0:
                     self.battery_charge=max(self.battery_charge-dt/500,0)
 
                 # Only update enemies if the player has not just died
@@ -495,6 +513,8 @@ class Game:
                     pygame.mouse.set_visible(True)
                     self.reset_game()
 
+            elif self.state == 'victory':
+                self.display_surface.blit(self.win_screen, (0, 0))
 
             pygame.display.update()
 

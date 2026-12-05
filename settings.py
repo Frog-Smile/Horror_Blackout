@@ -72,7 +72,8 @@ relative_heights = {
     'skull': 0.45,
     'doll':0.4,
     'key':0.4,
-    'flashlight':0.5
+    'flashlight':0.5,
+    'urn': 0.3
 }
 
 def draw_glowing_text(surface, text_surface, pos, colour):
