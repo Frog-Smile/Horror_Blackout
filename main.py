@@ -33,6 +33,13 @@ class Game:
         self.scream2_sound = pygame.mixer.Sound("sounds/scream2.mp3")
         self.heartbeat = pygame.mixer.Sound("sounds/heartbeat.mp3")
         self.heartbeat.set_volume(5)
+
+        # Enemy footsteps use their own channel so their volume can change
+        # continuously as the enemy approaches or moves away.
+        self.footstep_sound = pygame.mixer.Sound("sounds/footstep.ogg")
+        self.footstep_channel = pygame.mixer.Channel(2)
+        self.footstep_timer = 0
+        self.footstep_hearing_distance = 7.0
         self.jumpscare = pygame.transform.scale_by(pygame.image.load('graphics/momo.jpg').convert(),(1.1,1.1))
         self.hand = pygame.transform.scale_by(pygame.image.load('graphics/hand.png').convert_alpha(),(0.6,0.6))
         self.flashlight_hand = pygame.transform.scale_by(pygame.image.load('graphics/hand_flashlight.png').convert_alpha(),(0.6,0.6))
@@ -325,7 +332,34 @@ class Game:
 
             self.display_surface.blit(text, rect)
 
+    def update_enemy_footsteps(self, dt):
+        if not self.enemies or self.state != 'play':
+            self.footstep_channel.stop()
+            return
+
+        # Use the closest enemy, so the sound reflects the immediate threat.
+        enemy = min(
+            self.enemies,
+            key=lambda item: item.pos.distance_to(self.player.pos)
+        )
+        distance = enemy.pos.distance_to(self.player.pos)
+
+        if distance >= self.footstep_hearing_distance or enemy.state == 'idle':
+            self.footstep_channel.stop()
+            self.footstep_timer = 0
+            return
+
+        volume = 1 - distance / self.footstep_hearing_distance
+        self.footstep_channel.set_volume(max(0, min(1, volume)))
+
+        self.footstep_timer -= dt
+        if self.footstep_timer <= 0:
+            self.footstep_channel.play(self.footstep_sound)
+            # Faster enemy movement produces more frequent footsteps.
+            self.footstep_timer = 0.3
+
     def start_death(self, image, sound):
+        self.footstep_channel.stop()
         if self.state != 'play':
             return
 
@@ -442,7 +476,11 @@ class Game:
                 for billboard in self.billboards:
                     if getattr(billboard, 'is_urn', False):
                         if billboard.pos.distance_to(self.player.pos) < 0.5:
+                            pygame.mixer.music.fadeout(2000)
+                            pygame.mixer.music.load("sounds/ambient/music.mp3")
+                            pygame.mixer.music.play(loops=-1)
                             self.state = 'victory'
+                            self.footstep_channel.stop()
                             pygame.event.set_grab(False)
                             pygame.mouse.set_visible(True)
                             break
@@ -493,6 +531,9 @@ class Game:
                         if enemy.pos.distance_to(self.player.pos) < 0.5:
                             self.start_death(self.jumpscare, self.scream_sound)
                             break
+
+                    if self.state == 'play':
+                        self.update_enemy_footsteps(dt)
 
             elif self.state == 'jumpscare':
                 self.display_surface.blit(self.current_jumpscare, (0, 0))

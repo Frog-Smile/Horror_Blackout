@@ -354,7 +354,7 @@
    </properties>
    <point/>
   </object>
-  <object id="204" name="key" x="544" y="176">
+  <object id="204" name="key" x="600" y="152">
    <properties>
     <property name="target" value="2"/>
    </properties>
