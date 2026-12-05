@@ -366,7 +366,7 @@
    </properties>
    <point/>
   </object>
-  <object id="248" name="flashlight" x="56" y="56">
+  <object id="248" name="flashlight" x="64" y="56">
    <point/>
   </object>
  </objectgroup>
