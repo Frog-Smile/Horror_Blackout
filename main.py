@@ -48,6 +48,22 @@ class Game:
         self.launch = pygame.transform.scale(pygame.image.load('graphics/launch.png'),(WINDOW_WIDTH,WINDOW_HEIGHT))
         self.start_button = pygame.transform.scale_by(pygame.image.load('graphics/start_button.png').convert_alpha(),(0.15,0.15))
         self.start_button_rect = self.start_button.get_rect(center=(WINDOW_WIDTH/2,WINDOW_HEIGHT/2+100))
+        self.mute_buttons = [
+            pygame.transform.scale_by(pygame.image.load('graphics/mute.png').convert_alpha(), (0.15, 0.15)),
+            pygame.transform.scale_by(pygame.image.load('graphics/unmute.png').convert_alpha(), (0.15, 0.15))
+        ]
+        self.mute_button_rect = self.mute_buttons[0].get_rect(
+            center=(WINDOW_WIDTH / 2, WINDOW_HEIGHT / 2 + 200)
+        )
+
+        # False = sound on, True = muted.
+        self.muted = False
+        self.sound_effects = [
+            self.scream_sound,
+            self.scream2_sound,
+            self.heartbeat,
+            self.footstep_sound
+        ]
 
         self.hand_grab_timer = 0
         self.grab_duration = 0.2
@@ -86,6 +102,21 @@ class Game:
         self.game_over_image = pygame.transform.scale(pygame.image.load('graphics/game_over.png').convert(),(WINDOW_WIDTH, WINDOW_HEIGHT))
         self.win_screen = pygame.transform.scale(pygame.image.load('graphics/win_screen.png').convert(),(WINDOW_WIDTH, WINDOW_HEIGHT))
         self.jumpscare_timer = 0
+
+    def toggle_mute(self):
+        self.muted = not self.muted
+
+        # Music and every sound effect share the same mute toggle.
+        pygame.mixer.music.set_volume(0 if self.muted else 1)
+
+        for sound in self.sound_effects:
+            sound.set_volume(0 if self.muted else 1)
+
+        # The footsteps use a dedicated channel with distance-based volume.
+        if self.muted:
+            self.footstep_channel.set_volume(0)
+        else:
+            self.footstep_channel.set_volume(1)
 
     def reset_game(self):
         self.map, self.billboards, self.doors = self.load_tmx_map()
@@ -182,6 +213,7 @@ class Game:
             if obj.name == "key":
                 billboard.is_key = True
                 billboard.target = int(obj.properties["target"])
+                billboard.image.fill(target_colors[billboard.target],special_flags=pygame.BLEND_RGB_MULT)
 
             if obj.name == "flashlight":
                 billboard.is_flashlight = True
@@ -224,6 +256,7 @@ class Game:
                 lock.target = target
                 lock.door = door
                 lock.highlighted = False
+                lock.image.fill(target_colors[target],special_flags=pygame.BLEND_RGB_MULT)
 
                 billboards.append(lock)
                 door["locks"].append(lock)
@@ -233,11 +266,11 @@ class Game:
         return world_map, billboards, doors
     
     
-    def draw_key_icon(self, x, y, state):
+    def draw_key_icon(self, x, y, state,target):
         if state == "missing":
             colour = (0, 0, 0)
         elif state == "collected":
-            colour = (220, 180, 70)
+            colour = target_colors[target]
         else:  # used
             colour = (110, 110, 110)
 
@@ -264,7 +297,8 @@ class Game:
             self.draw_key_icon(
                 start_x + i * key_width,
                 15,
-                state
+                state,
+                target
             )
 
     def draw_map(self):
@@ -350,7 +384,7 @@ class Game:
             return
 
         volume = 1 - distance / self.footstep_hearing_distance
-        self.footstep_channel.set_volume(max(0, min(1, volume)))
+        self.footstep_channel.set_volume(0 if self.muted else max(0, min(1, volume)))
 
         self.footstep_timer -= dt
         if self.footstep_timer <= 0:
@@ -400,7 +434,7 @@ class Game:
                 self.nearby_lock = None
 
             else:
-                self.message = "The key doesn't fit."
+                self.message = "Missing compatible key."
                 self.message_timer = self.message_duration
 
             return
@@ -459,10 +493,18 @@ class Game:
                 surf.set_alpha(self.load_alpha)
                 self.load_alpha = max(self.load_alpha-dt*200,0)
                 self.display_surface.blit(surf,(0,0))
-                self.display_surface.blit(self.start_button,self.start_button_rect.topleft)
+                self.display_surface.blit(self.start_button, self.start_button_rect.topleft)
+
+                # Show the action the player can take: MUTE or UNMUTE.
+                mute_image = self.mute_buttons[0] if not self.muted else self.mute_buttons[1]
+                self.display_surface.blit(mute_image, self.mute_button_rect.topleft)
+
                 mouse = pygame.mouse.get_pos()
                 mouse_click = pygame.mouse.get_just_pressed()
-                if self.start_button_rect.collidepoint(mouse) and mouse_click[0]:
+
+                if self.mute_button_rect.collidepoint(mouse) and mouse_click[0]:
+                    self.toggle_mute()
+                elif self.start_button_rect.collidepoint(mouse) and mouse_click[0]:
                     pygame.event.set_grab(True)
                     pygame.mouse.set_visible(False)
                     self.state = 'play'
@@ -477,7 +519,7 @@ class Game:
                     if getattr(billboard, 'is_urn', False):
                         if billboard.pos.distance_to(self.player.pos) < 0.5:
                             pygame.mixer.music.fadeout(2000)
-                            pygame.mixer.music.load("sounds/ambient/music.mp3")
+                            pygame.mixer.music.load("sounds/victory_music.mp3")
                             pygame.mixer.music.play(loops=-1)
                             self.state = 'victory'
                             self.footstep_channel.stop()

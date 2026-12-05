@@ -315,7 +315,7 @@
  <objectgroup id="8" name="interact">
   <object id="195" name="door" x="320" y="96" width="32" height="32">
    <properties>
-    <property name="target" value="1"/>
+    <property name="target" value="4"/>
    </properties>
   </object>
   <object id="196" name="door" x="256" y="872" width="8" height="31.8651" rotation="269.526">

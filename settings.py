@@ -76,6 +76,13 @@ relative_heights = {
     'urn': 0.3
 }
 
+target_colors = {
+    1:(255,0,0),
+    2:(0,255,0),
+    3:(0,0,255),
+    4:(255,255,0)
+}
+
 def draw_glowing_text(surface, text_surface, pos, colour):
     glow_surface = pygame.Surface(
         surface.get_size(), pygame.SRCALPHA
