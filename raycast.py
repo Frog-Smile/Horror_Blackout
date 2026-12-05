@@ -106,7 +106,7 @@ class Raycaster:
 
         return stained_texture
 
-    def render_floor(self, surface):
+    def render_floor(self, surface,charge):
         proj_plane = (WINDOW_WIDTH / 2) / tan(FOV / 2)
         horizon = WINDOW_HEIGHT // 2
 
@@ -143,7 +143,7 @@ class Raycaster:
             pixels = floor_texture[tex_x, tex_y]
 
             # Distance-based darkness
-            brightness = 255 / (1 + row_distance * 0.8)
+            brightness = 255 / (1 + row_distance * 0.6 * charge)
             brightness = max(15, min(255, int(brightness)))
 
             pixels = (pixels.astype(float) * brightness / 255).astype(np.uint8)
@@ -170,7 +170,7 @@ class Raycaster:
             pixels = ceiling_texture[tex_x, tex_y]
 
             # Ceiling fades into darkness more quickly
-            brightness = 255 / (1 + row_distance * 1.2)
+            brightness = 255 / (1 + row_distance * 0.6 *charge)
             brightness = max(5, min(255, int(brightness)))
 
             pixels = (pixels.astype(float) * brightness / 255).astype(np.uint8)
@@ -386,20 +386,19 @@ class Raycaster:
         # No wall hit, or enemy is closer than the wall
         return result is None or distance < result[0]
     
-    def render_3d(self, surface, billboards=[]):
+    def render_3d(self, surface, billboards,charge):
         results = self.raycast_fov()
         depth_buffer = [result[0] for result in results]
 
         proj_plane = (WINDOW_WIDTH / 2) / tan(FOV / 2)
 
-        surface.fill((75, 75, 55))
         pygame.draw.rect(
             surface,
             (35, 35, 35),
             (0, WINDOW_HEIGHT // 2, WINDOW_WIDTH, WINDOW_HEIGHT // 2)
         )
 
-        self.render_floor(surface)
+        self.render_floor(surface,charge)
 
         ray_width = WINDOW_WIDTH / NUM_RAYS
 
@@ -422,7 +421,7 @@ class Raycaster:
                 (max(1, round(ray_width) + 1), max(1, round(wall_height)))
             )
 
-            brightness = 255 / (1 + distance * 0.6)
+            brightness = 255 / (1 + distance * 0.6 * charge)
 
             if side == 1:
                 brightness *= 0.7

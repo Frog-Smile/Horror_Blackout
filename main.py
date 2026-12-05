@@ -33,6 +33,7 @@ class Game:
         self.heartbeat.set_volume(5)
         self.jumpscare = pygame.transform.scale_by(pygame.image.load('graphics/momo.jpg').convert(),(1.1,1.1))
         self.hand = pygame.transform.scale_by(pygame.image.load('graphics/hand.png').convert_alpha(),(0.6,0.6))
+        self.flashlight_hand = pygame.transform.scale_by(pygame.image.load('graphics/hand_flashlight.png').convert_alpha(),(0.6,0.6))
 
         self.hand_grab_timer = 0
         self.grab_duration = 0.2
@@ -45,6 +46,7 @@ class Game:
         self.message_timer = 0
         self.message_duration = 2
         self.message_font = pygame.font.Font('font.ttf', 36)
+        self.large_font = pygame.font.Font('font.ttf',144)
         self.inventory = []
 
         self.key_states = {billboard.target: "missing" for billboard in self.billboards if getattr(billboard, "is_key", False)}
@@ -53,10 +55,10 @@ class Game:
         self.darkness_started = False
 
         # Flashlight
-        self.darkness_timer = 10.0
+        self.darkness_timer = 11
         self.flashlight_collected = False
-        self.battery_collected = False
-        self.battery_charge = 0.0
+        self.battery_charge = 0
+        self.darkness = 1
 
         self.battery_drain_per_unit = 0.3
 
@@ -64,14 +66,22 @@ class Game:
         if not self.darkness_started:
             self.intro_timer -= dt
 
+            self.darkness = float('inf') if self.intro_timer < 1 and int(self.intro_timer*100)%2==0 else 1
+
             if self.intro_timer <= 0:
                 self.darkness_started = True
+                self.darkness = float('inf')
 
-        if self.battery_charge == 0:
-            self.darkness_timer -= dt
+        elif self.battery_charge == 0:
+            self.darkness_timer = max(self.darkness_timer-dt,0)
+            text = self.large_font.render(str(int(self.darkness_timer)),False,(240,240,240));text_rect = text.get_frect(center=(WINDOW_WIDTH/2,WINDOW_HEIGHT/2))
+            self.display_surface.blit(text,text_rect.topleft)
 
-            if self.darkness_timer <= 0:
-                self.darkness_timer = 0
+        if self.battery_charge != 0 and self.darkness_started:
+            self.darkness = self.battery_charge+0.1
+
+        if self.darkness_timer == 0:
+            self.display_surface.fill((0,0,0))
 
     def load_tmx_map(self):
         tmx_map = load_pygame('maps/demo_map.tmx')
@@ -99,6 +109,9 @@ class Game:
             if obj.name == "key":
                 billboard.is_key = True
                 billboard.target = int(obj.properties["target"])
+
+            if obj.name == "flashlight":
+                billboard.is_flashlight = True
 
             billboards.append(billboard)
 
@@ -189,14 +202,13 @@ class Game:
 
         pygame.draw.circle(self.display_surface,(255,0,0),self.player.pos*TILE_SIZE,self.player.radius*TILE_SIZE)
         pygame.draw.line(self.display_surface,(255,255,0),self.player.pos*TILE_SIZE,self.player.pos*TILE_SIZE+300*vector(cos(self.player.angle),sin(self.player.angle)))
-        self.player.raycaster.render_3d(self.display_surface,self.billboards)
+        self.player.raycaster.render_3d(self.display_surface,self.billboards,self.darkness)
 
     def update_interactions(self, dt):
-        self.nearby_key = None
+        self.nearby_item = None
         self.nearby_lock = None
 
-        closest_key_distance = self.interaction_range
-        closest_lock_distance = self.interaction_range
+        closest_item_distance = self.interaction_range
 
         for billboard in self.billboards:
             billboard.highlighted = False
@@ -204,17 +216,21 @@ class Game:
             distance = billboard.pos.distance_to(self.player.pos)
 
             if getattr(billboard, "is_key", False):
-                if distance < closest_key_distance:
-                    closest_key_distance = distance
-                    self.nearby_key = billboard
+                if distance < closest_item_distance:
+                    closest_item_distance = distance
+                    self.nearby_item = billboard
 
             elif getattr(billboard, "is_lock", False):
-                if distance < closest_lock_distance:
-                    closest_lock_distance = distance
+                if distance < closest_item_distance:
+                    closest_item_distance = distance
                     self.nearby_lock = billboard
 
-        if self.nearby_key:
-            self.nearby_key.highlighted = True
+            elif getattr(billboard, "is_flashlight", False):
+                if distance < closest_item_distance:
+                    self.nearby_item = billboard
+
+        if self.nearby_item:
+            self.nearby_item.highlighted = True
 
         if self.nearby_lock:
             self.nearby_lock.highlighted = True
@@ -280,17 +296,22 @@ class Game:
             return
 
         # Otherwise collect a nearby key
-        if self.nearby_key:
-            target = self.nearby_key.target
+        if self.nearby_item:
+            if hasattr(self.nearby_item, "is_key"):
+                target = self.nearby_item.target
+                self.key_states[target] = "collected"
+                self.inventory.append(target)
+            elif hasattr(self.nearby_item, "is_flashlight"):
+                self.battery_charge = random.uniform(0.9125,0.9856)
+                self.flashlight_collected = True
 
-            self.key_states[target] = "collected"
-            self.inventory.append(target)
-
-            self.billboards.remove(self.nearby_key)
-            self.nearby_key = None
+            self.billboards.remove(self.nearby_item)
+            self.nearby_item = None
 
     def run(self):
+        self.update_lighting(0)
         while self.running:
+            
             dt = self.clock.tick(60) / 1000
             self.update_interactions(dt)
             for event in pygame.event.get():
@@ -309,12 +330,12 @@ class Game:
             hand_y = WINDOW_HEIGHT - self.hand.get_height() + int(100 * (1 - progress) ** 2)
             hand_x = WINDOW_WIDTH - self.hand.get_width() + int(100 * (1 - progress) ** 2)
 
-            self.display_surface.blit(
-                self.hand,
-                (hand_x, hand_y)
-            )
+            self.display_surface.blit(self.hand,(hand_x, hand_y))
+            if self.flashlight_collected:
+                self.display_surface.blit(self.flashlight_hand, (100,WINDOW_HEIGHT - self.flashlight_hand.get_height()))
             self.draw_key_bar()
             self.draw_message()
+            self.update_lighting(dt)
 
 
             for enemy in self.enemies:

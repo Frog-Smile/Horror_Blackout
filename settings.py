@@ -1,5 +1,6 @@
 from math import *
 import pygame
+import random
 from pygame.math import Vector2 as vector
 
 WORLD_MAP = [
