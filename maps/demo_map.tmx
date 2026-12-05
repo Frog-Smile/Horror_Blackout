@@ -33,13 +33,12 @@
   <object id="88" name="1" x="64" y="480" width="32" height="32"/>
   <object id="89" name="1" x="160" y="448" width="32" height="32"/>
   <object id="90" name="1" x="640" y="480" width="32" height="32"/>
-  <object id="91" name="1" x="736" y="864" width="128" height="32"/>
+  <object id="91" name="1" x="768" y="832" width="128" height="32"/>
   <object id="92" name="1" x="736" y="832" width="32" height="32"/>
   <object id="93" name="1" x="544" y="768" width="224" height="32"/>
   <object id="94" name="1" x="800" y="768" width="64" height="32"/>
   <object id="95" name="1" x="640" y="832" width="96" height="32"/>
   <object id="96" name="1" x="576" y="832" width="32" height="32"/>
-  <object id="97" name="1" x="672" y="864" width="32" height="32"/>
   <object id="98" name="1" x="544" y="832" width="32" height="96"/>
   <object id="99" name="1" x="608" y="896" width="32" height="32"/>
   <object id="100" name="1" x="608" y="672" width="32" height="96"/>
@@ -50,22 +49,22 @@
   <object id="105" name="1" x="416" y="672" width="160" height="32"/>
   <object id="106" name="1" x="384" y="768" width="96" height="32"/>
   <object id="107" name="1" x="544" y="736" width="32" height="32"/>
-  <object id="108" name="1" x="320" y="672" width="32" height="128"/>
+  <object id="108" name="1" x="320" y="672" width="32" height="96"/>
   <object id="109" name="1" x="320" y="544" width="32" height="96"/>
   <object id="110" name="1" x="416" y="576" width="64" height="32"/>
   <object id="111" name="1" x="544" y="576" width="32" height="32"/>
-  <object id="112" name="1" x="256" y="672" width="32" height="96"/>
-  <object id="113" name="1" x="160" y="800" width="192" height="32"/>
-  <object id="114" name="1" x="192" y="672" width="32" height="96"/>
-  <object id="115" name="1" x="128" y="672" width="32" height="160"/>
+  <object id="112" name="1" x="256" y="672" width="32" height="64"/>
+  <object id="113" name="1" x="160" y="768" width="192" height="32"/>
+  <object id="114" name="1" x="192" y="672" width="32" height="64"/>
+  <object id="115" name="1" x="128" y="672" width="32" height="128"/>
   <object id="116" name="1" x="160" y="576" width="96" height="64"/>
   <object id="117" name="1" x="256" y="608" width="32" height="32"/>
   <object id="118" name="1" x="128" y="576" width="32" height="32"/>
   <object id="119" name="1" x="64" y="640" width="32" height="128"/>
   <object id="120" name="1" x="64" y="800" width="32" height="96"/>
-  <object id="121" name="1" x="128" y="864" width="32" height="64"/>
-  <object id="122" name="1" x="160" y="864" width="96" height="32"/>
-  <object id="123" name="1" x="288" y="864" width="160" height="32"/>
+  <object id="121" name="1" x="128" y="832" width="32" height="96"/>
+  <object id="122" name="1" x="160" y="832" width="96" height="32"/>
+  <object id="123" name="1" x="288" y="832" width="160" height="32"/>
   <object id="125" name="1" x="448" y="832" width="32" height="96"/>
   <object id="126" name="1" x="480" y="832" width="32" height="32"/>
   <object id="127" name="1" x="512" y="896" width="32" height="32"/>
@@ -80,7 +79,7 @@
   <object id="139" name="2" x="384" y="352" width="224" height="32"/>
   <object id="140" name="1" x="128" y="384" width="224" height="32"/>
   <object id="197" name="1" x="640" y="128" width="32" height="128"/>
-  <object id="216" name="doll" x="272" y="856">
+  <object id="216" name="doll" x="272" y="808">
    <point/>
   </object>
   <object id="217" name="doll" x="264" y="912">
@@ -324,7 +323,7 @@
     <property name="target" value="4"/>
    </properties>
   </object>
-  <object id="196" name="door" x="256.144" y="897.275" width="8" height="31.8651" rotation="269.526">
+  <object id="196" name="door" x="256" y="848" width="8" height="31.8651" rotation="269.526">
    <properties>
     <property name="target" value="3"/>
    </properties>

@@ -5,6 +5,7 @@ from billboard import Billboard
 from pytmx import load_pygame
 import numpy as np
 from enemy import Enemy
+from drawing_animation import DrawingAnimation
 
 class Game:
     def __init__(self):
@@ -15,10 +16,10 @@ class Game:
         self.running = True
         self.clock = pygame.time.Clock()
         self.player = Player(self.map)
-        pygame.mouse.set_visible(False)
-        pygame.event.set_grab(True)
+        pygame.event.set_grab(False)
+        pygame.mouse.set_visible(True)
         self.enemies = [
-            Enemy(16.5, 4.5, self.map)
+            Enemy(19.5, 6.5, self.map)
         ]
         self.billboards = self.billboards + self.enemies
 
@@ -37,6 +38,9 @@ class Game:
         self.flashlight_hand = pygame.transform.scale_by(pygame.image.load('graphics/hand_flashlight.png').convert_alpha(),(0.6,0.6))
         self.blood_background = pygame.transform.scale(pygame.image.load('death_effect.png').convert_alpha(),(WINDOW_WIDTH,WINDOW_HEIGHT))
         self.freaky_face = pygame.transform.scale(pygame.image.load('graphics/freaky_face.png'),(WINDOW_WIDTH,WINDOW_HEIGHT))
+        self.launch = pygame.transform.scale(pygame.image.load('graphics/launch.png'),(WINDOW_WIDTH,WINDOW_HEIGHT))
+        self.start_button = pygame.transform.scale_by(pygame.image.load('graphics/start_button.png').convert_alpha(),(0.15,0.15))
+        self.start_button_rect = self.start_button.get_rect(center=(WINDOW_WIDTH/2,WINDOW_HEIGHT/2+100))
 
         self.hand_grab_timer = 0
         self.grab_duration = 0.2
@@ -67,6 +71,52 @@ class Game:
         self.blood_flashes = 10
         self.black_screen_alpha = 255
 
+        self.state = 'intro'
+        self.intro_animation = DrawingAnimation(NIRVANA)
+        self.char_index = 0
+        self.load_alpha = 0
+
+        self.game_over_image = pygame.transform.scale(pygame.image.load('graphics/game_over.png').convert(),(WINDOW_WIDTH, WINDOW_HEIGHT))
+        self.jumpscare_timer = 0
+
+    def reset_game(self):
+        self.map, self.billboards, self.doors = self.load_tmx_map()
+
+        self.player = Player(self.map)
+
+        self.enemies = [
+            Enemy(19.5, 6.5, self.map)
+        ]
+
+        self.billboards += self.enemies
+
+        self.key_states = {
+            billboard.target: "missing"
+            for billboard in self.billboards
+            if getattr(billboard, "is_key", False)
+        }
+
+        self.inventory = []
+        self.nearby_item = None
+        self.nearby_lock = None
+
+        self.flashlight_collected = False
+        self.battery_charge = 0
+        self.darkness = 1
+        self.darkness_timer = 11
+        self.darkness_started = False
+        self.intro_timer = 3.0
+
+        self.message = ""
+        self.message_timer = 0
+        self.hand_grab_timer = 0
+        self.nearby_item = None
+        self.blood_flashes = 10
+        self.black_screen_alpha = 255
+
+        self.scream_sound.stop()
+        self.scream2_sound.stop()
+
     def update_lighting(self, dt):
         if not self.darkness_started:
             self.intro_timer -= dt
@@ -86,14 +136,11 @@ class Game:
                 self.blood_flashes-=0.25
 
         if self.battery_charge != 0 and self.darkness_started:
-            self.darkness = self.battery_charge+0.1
+            self.darkness = self.battery_charge**-1
 
-        if self.darkness_timer == 1:
-            self.display_surface.blit(self.freaky_face,(0,0))
-            surface = pygame.Surface((WINDOW_WIDTH,WINDOW_HEIGHT));surface.set_alpha(self.black_screen_alpha)
-            self.display_surface.blit(surface,(0,0))
-            self.black_screen_alpha = max(0,self.black_screen_alpha-dt*50)
-            self.scream2_sound.play()
+        # Running out of time triggers the darkness jumpscare once.
+        if self.darkness_timer <= 1 and self.state == 'play':
+            self.start_death(self.freaky_face, self.scream2_sound)
 
     def load_tmx_map(self):
         tmx_map = load_pygame('maps/demo_map.tmx')
@@ -271,6 +318,16 @@ class Game:
 
             self.display_surface.blit(text, rect)
 
+    def start_death(self, image, sound):
+        if self.state != 'play':
+            return
+
+        self.state = 'jumpscare'
+        self.current_jumpscare = image
+        self.jumpscare_timer = sound.get_length()
+
+        sound.play()
+
     def interact(self):
         self.hand_grab_timer = self.grab_duration
 
@@ -325,57 +382,118 @@ class Game:
         while self.running:
             
             dt = self.clock.tick(60) / 1000
-            self.update_interactions(dt)
+            if self.state == 'play':
+                self.update_interactions(dt)
+
             for event in pygame.event.get():
                 if event.type == pygame.QUIT or (event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE):
                     self.running = False
                 if event.type == pygame.KEYDOWN:
-                    if event.key == pygame.K_SPACE:
+                    if event.key == pygame.K_SPACE and self.state == 'play':
                         self.interact()
 
-            self.display_surface.fill((0,0,0))
-            self.player.update(dt)
-            self.draw_map()
-            progress = 0
-            if self.hand_grab_timer > 0:
-                progress = 1 - self.hand_grab_timer / self.grab_duration
-            hand_y = WINDOW_HEIGHT - self.hand.get_height() + int(100 * (1 - progress) ** 2)
-            hand_x = WINDOW_WIDTH - self.hand.get_width() + int(100 * (1 - progress) ** 2)
+            if self.state == 'intro':
+                pygame.draw.rect(self.display_surface,(0,0,40),(WINDOW_WIDTH/2-30,0,WINDOW_WIDTH/2+30,WINDOW_HEIGHT))
+                self.intro_animation.update(dt)
+                self.intro_animation.draw(self.display_surface)
+                if self.intro_animation.finished:
+                    char_index = min(self.char_index,len('ENTERTAINMENT'))
+                    entertain_message = 'ENTERTAINMENT'[:int(char_index)]
+                    text = self.message_font.render(entertain_message,False,(230,230,230)).convert()
+                    self.display_surface.blit(pygame.transform.gaussian_blur(text,5),(400,460))
+                    self.display_surface.blit(text,(400,460))
+                    self.char_index = self.char_index+dt*10
+                    if self.char_index > len('ENTERTAINMENT')+5:
+                        surf = pygame.Surface((WINDOW_WIDTH,WINDOW_HEIGHT))
+                        surf.set_alpha(self.load_alpha)
+                        self.load_alpha = min(self.load_alpha+dt*200,255)
+                        self.display_surface.blit(surf,(0,0))
 
-            self.display_surface.blit(self.hand,(hand_x, hand_y))
-            if self.flashlight_collected:
-                self.display_surface.blit(self.flashlight_hand, (100,WINDOW_HEIGHT - self.flashlight_hand.get_height()))
+                    if self.char_index >= 40:
+                        self.state = 'open'
 
-                pygame.draw.rect(self.display_surface,(20,20,20),(WINDOW_WIDTH/2-120,80,240,30))
-                if self.battery_charge < 0.5:
-                    # Red -> Yellow
-                    t = self.battery_charge / 0.5
-                    r = 255
-                    g = int(255 * t)
-                    b = 0
-                else:
-                    # Yellow -> Green
-                    t = (self.battery_charge - 0.5) / 0.5
-                    r = int(255 * (1 - t))
-                    g = 255
-                    b = 0
-                color = (r,g,b)
-                pygame.draw.rect(self.display_surface,color,(WINDOW_WIDTH/2-120,80,self.battery_charge*240,30))
-            self.draw_key_bar()
-            self.draw_message()
-            self.update_lighting(dt)
-            if self.player.direction and self.battery_charge > 0:
-                self.battery_charge-=dt/1000
+            elif self.state == 'open':
+                self.display_surface.blit(self.launch,(0,0))
+                surf = pygame.Surface((WINDOW_WIDTH,WINDOW_HEIGHT))
+                surf.set_alpha(self.load_alpha)
+                self.load_alpha = max(self.load_alpha-dt*200,0)
+                self.display_surface.blit(surf,(0,0))
+                self.display_surface.blit(self.start_button,self.start_button_rect.topleft)
+                mouse = pygame.mouse.get_pos()
+                mouse_click = pygame.mouse.get_just_pressed()
+                if self.start_button_rect.collidepoint(mouse) and mouse_click[0]:
+                    pygame.event.set_grab(True)
+                    pygame.mouse.set_visible(False)
+                    self.state = 'play'
 
-            for enemy in self.enemies:
-                if self.player.raycaster.can_see(enemy.pos):
-                    enemy.speed = 0.8
-                else:
-                    enemy.speed = 1.6
-                enemy.update(dt, self.player.pos)
-                if enemy.pos.distance_to(self.player.pos) < 0.5:
-                    self.display_surface.blit(self.jumpscare,(0,0))
-                    self.scream_sound.play()
+            elif self.state == 'play':
+                self.display_surface.fill((0,0,0))
+                self.player.update(dt)
+                self.draw_map()
+                progress = 0
+                if self.hand_grab_timer > 0:
+                    progress = 1 - self.hand_grab_timer / self.grab_duration
+                hand_y = WINDOW_HEIGHT - self.hand.get_height() + int(100 * (1 - progress) ** 2)
+                hand_x = WINDOW_WIDTH - self.hand.get_width() + int(100 * (1 - progress) ** 2)
+
+                self.display_surface.blit(self.hand,(hand_x, hand_y))
+                if self.flashlight_collected:
+                    self.display_surface.blit(self.flashlight_hand, (100,WINDOW_HEIGHT - self.flashlight_hand.get_height()))
+
+                    pygame.draw.rect(self.display_surface,(20,20,20),(WINDOW_WIDTH/2-120,80,240,30))
+                    if self.battery_charge < 0.5:
+                        # Red -> Yellow
+                        t = self.battery_charge / 0.5
+                        r = 255
+                        g = int(255 * t)
+                        b = 0
+                    else:
+                        # Yellow -> Green
+                        t = (self.battery_charge - 0.5) / 0.5
+                        r = int(255 * (1 - t))
+                        g = 255
+                        b = 0
+                    color = (r,g,b)
+                    pygame.draw.rect(self.display_surface,color,(WINDOW_WIDTH/2-120,80,self.battery_charge*240,30))
+                self.draw_key_bar()
+                self.draw_message()
+                self.update_lighting(dt)
+                if self.player.direction and self.battery_charge > 0:
+                    self.battery_charge=max(self.battery_charge-dt/500,0)
+
+                # Only update enemies if the player has not just died
+                # from running out of darkness time.
+                if self.state == 'play':
+                    for enemy in self.enemies:
+                        if self.player.raycaster.can_see(enemy.pos):
+                            enemy.speed = 0.6
+                        else:
+                            enemy.speed = 1.6
+
+                        enemy.update(dt, self.player.pos)
+
+                        if enemy.pos.distance_to(self.player.pos) < 0.5:
+                            self.start_death(self.jumpscare, self.scream_sound)
+                            break
+
+            elif self.state == 'jumpscare':
+                self.display_surface.blit(self.current_jumpscare, (0, 0))
+                self.jumpscare_timer -= dt
+
+                if self.jumpscare_timer <= 0:
+                    self.state = 'game_over'
+                    self.game_over_timer = 3.0
+
+            elif self.state == 'game_over':
+                self.display_surface.blit(self.game_over_image, (0, 0))
+
+                self.game_over_timer -= dt
+
+                if self.game_over_timer <= 0:
+                    self.state = 'open'
+                    pygame.event.set_grab(False)
+                    pygame.mouse.set_visible(True)
+                    self.reset_game()
 
 
             pygame.display.update()
